@@ -70,6 +70,7 @@ export function Bookshelf({ initialBooks }: Props) {
   const [loadedCovers, setLoadedCovers] = useState<Set<string>>(new Set());
   const [failedCovers, setFailedCovers] = useState<Set<string>>(new Set());
   const [coverAr, setCoverAr] = useState<Record<string, number>>({});
+  const [acctOpen, setAcctOpen] = useState(false);
   const shelfRef = useRef<HTMLDivElement>(null);
 
   // Sync when server refetches (router.refresh after mutations).
@@ -137,6 +138,16 @@ export function Bookshelf({ initialBooks }: Props) {
       return true;
     });
   }, [books, cat, fmt, debounced]);
+
+  // Close account menu on outside click.
+  useEffect(() => {
+    if (!acctOpen) return;
+    function onDoc(e: MouseEvent) {
+      if (!(e.target as HTMLElement).closest(".acct")) setAcctOpen(false);
+    }
+    document.addEventListener("click", onDoc);
+    return () => document.removeEventListener("click", onDoc);
+  }, [acctOpen]);
 
   // Center the first book on initial load.
   const didCenter = useRef(false);
@@ -236,32 +247,97 @@ export function Bookshelf({ initialBooks }: Props) {
   return (
     <>
       <header>
-        <div className="hdt">
-          <h1>Dokyah</h1>
-          <p>{visible.length} รายการ</p>
-        </div>
-        <div className="hdt-tools">
-          <div className="sb">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-4-4" />
-            </svg>
-            <input
-              type="search"
-              placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
-              aria-label="ค้นหา"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+        <div className="wrap">
+          <div className="hd-top">
+            <h1 className="logo">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2zm0 0v13"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Dokyah
+            </h1>
+            <div className="hd-acct">
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="btn solid"
+                  onClick={() => {
+                    setEditingBook(null);
+                    setFormOpen(true);
+                  }}
+                >
+                  เพิ่มหนังสือ
+                </button>
+              )}
+              {user ? (
+                <div className="acct">
+                  <button
+                    type="button"
+                    className="acct-btn"
+                    aria-haspopup="menu"
+                    aria-expanded={acctOpen}
+                    onClick={() => setAcctOpen((o) => !o)}
+                  >
+                    <span className="avatar" aria-hidden="true">
+                      {user.name.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span className="acct-txt">
+                      <b>{user.name}</b>
+                      <i>{isAdmin ? "ผู้ดูแล" : "สมาชิก"}</i>
+                    </span>
+                  </button>
+                  {acctOpen && (
+                    <div className="acct-menu" role="menu">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAcctOpen(false);
+                          signOut();
+                        }}
+                      >
+                        ออกจากระบบ
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="hd-link"
+                  onClick={() => setAuthOpen(true)}
+                >
+                  เข้าสู่ระบบ
+                </button>
+              )}
+            </div>
           </div>
-          <div className="fl">
+          <div className="hd-tools">
+            <div className="sb">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-4-4" />
+              </svg>
+              <input
+                type="search"
+                placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
+                aria-label="ค้นหา"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
             <select
               className="flt"
               value={cat}
               onChange={(e) => setCat(e.target.value)}
               aria-label="หมวดหมู่"
             >
-              <option value="ทั้งหมด">หมวดหมู่: ทั้งหมด</option>
+              <option value="ทั้งหมด">ทั้งหมด</option>
               {BOOK_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -274,7 +350,7 @@ export function Bookshelf({ initialBooks }: Props) {
               onChange={(e) => setFmt(e.target.value as BookFormat | "ทั้งหมด")}
               aria-label="รูปแบบ"
             >
-              <option value="ทั้งหมด">รูปแบบ: ทั้งหมด</option>
+              <option value="ทั้งหมด">ทั้งหมด</option>
               {(["ebook", "print", "website"] as const).map((f) => (
                 <option key={f} value={f}>
                   {FORMAT_LABEL[f]}
@@ -283,31 +359,9 @@ export function Bookshelf({ initialBooks }: Props) {
             </select>
           </div>
         </div>
-        <div className="hdt-actions">
-          {isAdmin && (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                setEditingBook(null);
-                setFormOpen(true);
-              }}
-            >
-              เพิ่มหนังสือ
-            </button>
-          )}
-          {user ? (
-            <>
-              <span className="note">{user.name}</span>
-              <button type="button" className="btn" onClick={signOut}>
-                ออกจากระบบ
-              </button>
-            </>
-          ) : (
-            <button type="button" className="btn" onClick={() => setAuthOpen(true)}>
-              เข้าสู่ระบบ
-            </button>
-          )}
+        <div className="hd-sep" aria-hidden="true" />
+        <div className="wrap">
+          <p className="hd-count">{visible.length} รายการ</p>
         </div>
       </header>
 
