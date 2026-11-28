@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
+import { isAllowedCoverUrl } from "@/lib/cover-url";
 import type {
   BookSource,
   BookWithMeta,
@@ -121,7 +122,7 @@ export function BookDetail({
 
   const avg = book.avg_rating;
   const count = book.review_count ?? 0;
-  const hasCover = !!book.cover_url;
+  const hasCover = !!book.cover_url && isAllowedCoverUrl(book.cover_url);
 
   async function submitReview(e: React.FormEvent) {
     e.preventDefault();

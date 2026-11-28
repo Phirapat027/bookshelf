@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { isValidIsbn } from "@/lib/isbn";
+import { isAllowedCoverUrl } from "@/lib/cover-url";
 import type { BookFormat, BookWithMeta } from "@/lib/supabase/database.types";
 
 interface Props {
@@ -209,24 +210,29 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
               {looking ? "กำลังดึงข้อมูล…" : "ดึงข้อมูลจาก ISBN"}
             </button>
           </div>
-          {form.cover_url && (
-            <div className="lookup-preview">
-              <Image
-                src={form.cover_url}
-                alt="ตัวอย่างภาพปก"
-                width={72}
-                height={108}
-                unoptimized={false}
-              />
-              <div>
-                <b>{form.title}</b>
-                <p className="note" style={{ margin: "4px 0 0" }}>
-                  {form.author ?? ""}
-                  {form.cover_source ? ` · ปกจาก ${form.cover_source}` : ""}
-                </p>
+          {form.cover_url &&
+            (isAllowedCoverUrl(form.cover_url) ? (
+              <div className="lookup-preview">
+                <Image
+                  src={form.cover_url}
+                  alt="ตัวอย่างภาพปก"
+                  width={72}
+                  height={108}
+                />
+                <div>
+                  <b>{form.title}</b>
+                  <p className="note" style={{ margin: "4px 0 0" }}>
+                    {form.author ?? ""}
+                    {form.cover_source ? ` · ปกจาก ${form.cover_source}` : ""}
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
+            ) : (
+              <p className="err" role="alert">
+                URL ภาพปกต้องเป็น https และมาจากโดเมนที่อนุญาต
+                (books.google.com หรือ covers.openlibrary.org)
+              </p>
+            ))}
         </div>
       )}
       <form className="grid" onSubmit={save}>

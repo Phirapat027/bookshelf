@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { ALLOWED_COVER_HOSTS, isAllowedCoverUrl } from "@/lib/cover-url";
 
 export interface CoverInfo {
   url: string;
@@ -8,24 +9,11 @@ export interface CoverInfo {
   textColor: string;
 }
 
-const ALLOWED_COVER_HOSTS = new Set([
-  "books.google.com",
-  "books.google.co.th",
-  "covers.openlibrary.org",
-]);
-
 const FETCH_TIMEOUT_MS = 10_000;
 const MIN_BYTES = 5 * 1024;
 const MIN_WIDTH = 200;
 
-export function isAllowedCoverUrl(url: string): boolean {
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" && ALLOWED_COVER_HOSTS.has(u.hostname);
-  } catch {
-    return false;
-  }
-}
+export { isAllowedCoverUrl };
 
 async function fetchWithTimeout(url: string): Promise<Response | null> {
   const ctrl = new AbortController();
