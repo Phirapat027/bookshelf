@@ -179,7 +179,7 @@ header {
   min-width: 0;
   flex-wrap: wrap;
   row-gap: 10px;
-  transform: translateX(10%);
+  transform: translateX(-5%);
 }
 .hd-sep {
   border-top: 1px solid var(--ink);
