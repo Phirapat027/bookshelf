@@ -287,6 +287,7 @@ textarea {
 }
 .cv .cover-img {
   width: 100%;
+  height: auto;
   aspect-ratio: var(--ar, 0.67);
   flex: none;
   object-fit: cover;
