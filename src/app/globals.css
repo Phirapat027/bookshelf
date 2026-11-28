@@ -155,6 +155,7 @@ textarea {
 .shelf {
   display: flex;
   align-items: flex-end;
+  justify-content: safe center;
   gap: 10px;
   overflow-x: auto;
   padding: 48px 32px 28px;
