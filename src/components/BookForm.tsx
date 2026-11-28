@@ -140,9 +140,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
       className="form"
       aria-label={isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}
       onClose={onClose}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) onClose();
-      }}
+      onCancel={(e) => e.preventDefault()}
     >
       <button
         type="button"
