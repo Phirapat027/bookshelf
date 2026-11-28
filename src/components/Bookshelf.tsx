@@ -220,14 +220,56 @@ export function Bookshelf({ initialBooks }: Props) {
   return (
     <>
       <header>
-        <div>
+        <div className="hdt">
           <h1>Dokyah</h1>
           <p>
             {books.length} เล่มบนชั้น (แสดง {visible.length}) · กดเล่มเพื่อดึงออก
             กดซ้ำเพื่ออ่านรายละเอียด
           </p>
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="hdt-tools">
+          <div className="sb">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4" />
+            </svg>
+            <input
+              type="search"
+              placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
+              aria-label="ค้นหา"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <div className="fl">
+            <select
+              className="flt"
+              value={cat}
+              onChange={(e) => setCat(e.target.value)}
+              aria-label="หมวดหมู่"
+            >
+              <option value="ทั้งหมด">หมวดหมู่: ทั้งหมด</option>
+              {BOOK_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <div className="seg" role="group" aria-label="รูปแบบ">
+              {(["ทั้งหมด", "ebook", "print"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className={fmt === f ? "on" : ""}
+                  onClick={() => setFmt(f)}
+                >
+                  {f === "ทั้งหมด" ? "ทั้งหมด" : FORMAT_LABEL[f]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="hdt-actions">
           {isAdmin && (
             <button
               type="button"
@@ -254,49 +296,6 @@ export function Bookshelf({ initialBooks }: Props) {
           )}
         </div>
       </header>
-
-      <div className="tools">
-        <div className="sb">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-4-4" />
-          </svg>
-          <input
-            type="search"
-            placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
-            aria-label="ค้นหา"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <div className="fl">
-          <select
-            className="flt"
-            value={cat}
-            onChange={(e) => setCat(e.target.value)}
-            aria-label="หมวดหมู่"
-          >
-            <option value="ทั้งหมด">หมวดหมู่: ทั้งหมด</option>
-            {BOOK_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <div className="seg" role="group" aria-label="รูปแบบ">
-            {(["ทั้งหมด", "ebook", "print"] as const).map((f) => (
-              <button
-                key={f}
-                type="button"
-                className={fmt === f ? "on" : ""}
-                onClick={() => setFmt(f)}
-              >
-                {f === "ทั้งหมด" ? "ทั้งหมด" : FORMAT_LABEL[f]}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
 
       <div
         className="shelf"
