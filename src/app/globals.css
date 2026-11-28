@@ -41,7 +41,7 @@ body {
   font: 400 16px/1.65 var(--sans);
 }
 header {
-  padding-top: 22px;
+  padding-top: 18px;
 }
 .wrap {
   max-width: 1240px;
@@ -157,15 +157,15 @@ header {
   display: flex;
   align-items: flex-end;
   gap: 36px;
-  margin-top: 26px;
+  margin-top: 21px;
 }
 .hd-sep {
   border-top: 1px solid var(--ink);
-  margin-top: 20px;
+  margin-top: 16px;
 }
 .hd-count {
   margin: 0;
-  padding: 14px 0;
+  padding: 11px 0;
   font-size: 13px;
   color: var(--mute);
 }
@@ -257,7 +257,7 @@ textarea {
   justify-content: safe center;
   gap: 10px;
   overflow-x: auto;
-  padding: 48px 32px 180px;
+  padding: 38px 32px 180px;
   min-height: 500px;
   scroll-behavior: smooth;
   perspective: 1600px;
