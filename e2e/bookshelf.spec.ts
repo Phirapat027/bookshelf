@@ -62,18 +62,11 @@ test.describe("bookshelf", () => {
 });
 
 test.describe("auth + reviews", () => {
-  test("sign up, review, edit, delete, sign out", async ({ page }) => {
-    const email = `e2e-${Date.now()}@dokyah.dev`;
+  test("sign in, review, edit, delete, sign out", async ({ page }) => {
     await page.goto("/");
 
-    // Sign up via dialog.
-    await page.getByRole("button", { name: "เข้าสู่ระบบ" }).first().click();
-    const auth = page.getByRole("dialog").filter({ hasText: "สมัครสมาชิก" });
-    await auth.getByRole("tab", { name: "สมัครสมาชิก" }).click();
-    await auth.getByLabel("ชื่อที่แสดง").fill("e2e tester");
-    await auth.getByLabel("อีเมล").fill(email);
-    await auth.getByLabel("รหัสผ่าน").fill("e2e-password-123");
-    await auth.getByRole("button", { name: "สมัครสมาชิก" }).click();
+    // Sign in via dialog (seeded test user).
+    await signIn(page, USER);
     await expect(page.getByRole("button", { name: "ออกจากระบบ" })).toBeVisible({
       timeout: 15_000,
     });
