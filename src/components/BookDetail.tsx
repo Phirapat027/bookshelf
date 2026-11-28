@@ -22,9 +22,10 @@ interface Props {
 }
 
 const FORMAT_LABEL: Record<string, string> = {
-  ebook: "อีบุ๊ก",
+  ebook: "e-book",
   print: "หนังสือเล่ม",
   both: "ทั้งสองแบบ",
+  website: "เว็บไซต์",
 };
 
 function Stars({ value, size = 18 }: { value: number; size?: number }) {

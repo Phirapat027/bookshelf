@@ -34,7 +34,7 @@ export const bookUpsertSchema = z.object({
   author: z.string().trim().max(200).nullish(),
   publisher: z.string().trim().max(200).nullish(),
   category: z.string().trim().max(100).nullish(),
-  format: z.enum(["ebook", "print", "both"]).default("print"),
+  format: z.enum(["ebook", "print", "both", "website"]).default("print"),
   year: z.number().int().min(1000).max(2100).nullish(),
   price: z.number().min(0).max(1000000).nullish(),
   synopsis: z.string().trim().max(5000).nullish(),

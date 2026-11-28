@@ -2,7 +2,7 @@
 // (Regenerate-compatible shape; `npm run gen:types` output can replace this file.)
 
 export type UserRole = "user" | "admin";
-export type BookFormat = "ebook" | "print" | "both";
+export type BookFormat = "ebook" | "print" | "both" | "website";
 export type CoverSource = "google_books" | "open_library" | "manual";
 
 export interface Profile {

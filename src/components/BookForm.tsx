@@ -203,7 +203,8 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
             onChange={(e) => set("format", e.target.value as BookFormat)}
           >
             <option value="print">หนังสือเล่ม</option>
-            <option value="ebook">อีบุ๊ก</option>
+            <option value="ebook">e-book</option>
+            <option value="website">website</option>
             <option value="both">ทั้งสองแบบ</option>
           </select>
         </label>

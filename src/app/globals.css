@@ -144,25 +144,6 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
 }
-.seg {
-  display: flex;
-  border: 1px solid var(--ink);
-}
-.seg button {
-  border: 0;
-  border-right: 1px solid var(--ink);
-  background: none;
-  padding: 4px 14px;
-  cursor: pointer;
-  font-size: 14px;
-}
-.seg button:last-child {
-  border: 0;
-}
-.seg button.on {
-  background: var(--blue);
-  color: #fff;
-}
 .flt {
   border: 1px solid var(--ink);
   background: none;

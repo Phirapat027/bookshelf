@@ -18,14 +18,16 @@ interface Props {
 }
 
 const FORMAT_LABEL: Record<BookFormat, string> = {
-  ebook: "อีบุ๊ก",
+  ebook: "e-book",
   print: "หนังสือเล่ม",
   both: "ทั้งสองแบบ",
+  website: "website",
 };
 const SPINE_BADGE: Record<BookFormat, string> = {
   ebook: "E",
   print: "เล่ม",
   both: "E+",
+  website: "เว็บ",
 };
 
 const COVER_ASPECT_FALLBACK = 2 / 3;
@@ -122,8 +124,11 @@ export function Bookshelf({ initialBooks }: Props) {
       if (cat !== "ทั้งหมด" && b.category !== cat) return false;
       if (fmt !== "ทั้งหมด") {
         const match =
-          fmt === "ebook" ? b.format === "ebook" || b.format === "both"
-          : b.format === "print" || b.format === "both";
+          fmt === "ebook"
+            ? b.format === "ebook" || b.format === "both"
+            : fmt === "print"
+              ? b.format === "print" || b.format === "both"
+              : b.format === "website";
         if (!match) return false;
       }
       if (debounced) {
@@ -252,18 +257,19 @@ export function Bookshelf({ initialBooks }: Props) {
                 </option>
               ))}
             </select>
-            <div className="seg" role="group" aria-label="รูปแบบ">
-              {(["ทั้งหมด", "ebook", "print"] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  className={fmt === f ? "on" : ""}
-                  onClick={() => setFmt(f)}
-                >
-                  {f === "ทั้งหมด" ? "ทั้งหมด" : FORMAT_LABEL[f]}
-                </button>
+            <select
+              className="flt"
+              value={fmt}
+              onChange={(e) => setFmt(e.target.value as BookFormat | "ทั้งหมด")}
+              aria-label="รูปแบบ"
+            >
+              <option value="ทั้งหมด">รูปแบบ: ทั้งหมด</option>
+              {(["ebook", "print", "website"] as const).map((f) => (
+                <option key={f} value={f}>
+                  {FORMAT_LABEL[f]}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
         </div>
         <div className="hdt-actions">
