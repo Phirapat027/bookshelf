@@ -240,6 +240,22 @@ export function BookDetail({
               <span className="note">ไม่มีภาพปก</span>
             </div>
           )}
+          <div className="chips pcv-chips">
+            <h3>อ่านได้ที่</h3>
+            {book.sources.length > 0 ? (
+              book.sources.map((s: BookSource) =>
+                s.url ? (
+                  <a key={s.id} href={s.url} target="_blank" rel="noreferrer">
+                    <span>{s.label}</span>
+                  </a>
+                ) : (
+                  <span key={s.id}>{s.label}</span>
+                ),
+              )
+            ) : (
+              <span>-</span>
+            )}
+          </div>
         </div>
         <div className="body">
           <div className="hd">
@@ -405,24 +421,8 @@ export function BookDetail({
             )}
           </div>
 
-          <div className="acts">
-            <div className="chips">
-              <h3 style={{ margin: 0 }}>อ่านได้ที่</h3>
-              {book.sources.length > 0 ? (
-                book.sources.map((s: BookSource) =>
-                  s.url ? (
-                    <a key={s.id} href={s.url} target="_blank" rel="noreferrer">
-                      <span>{s.label}</span>
-                    </a>
-                  ) : (
-                    <span key={s.id}>{s.label}</span>
-                  ),
-                )
-              ) : (
-                <span>-</span>
-              )}
-            </div>
-            {isAdmin && (
+          {isAdmin && (
+            <div className="acts">
               <div style={{ display: "flex", gap: 8 }}>
                 {onEditBook && (
                   <button
@@ -437,8 +437,8 @@ export function BookDetail({
                   ลบเล่มนี้
                 </button>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </dialog>

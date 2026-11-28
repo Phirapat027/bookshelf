@@ -449,6 +449,14 @@ dialog.pg {
 .chips a {
   text-decoration: none;
 }
+.pcv-chips {
+  margin-top: 16px;
+}
+.pcv-chips h3 {
+  flex-basis: 100%;
+  font-size: 14px;
+  margin: 0 0 4px;
+}
 .acts {
   display: flex;
   justify-content: space-between;
