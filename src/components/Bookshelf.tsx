@@ -31,7 +31,6 @@ const SPINE_BADGE: Record<BookFormat, string> = {
 };
 
 const COVER_ASPECT_FALLBACK = 2 / 3;
-const INFO_H = 88; // .cv-info fixed height in px
 
 function coverAspect(
   book: BookWithMeta,
@@ -48,11 +47,10 @@ function coverAspect(
 function cardSize(
   book: BookWithMeta,
   measured: Record<string, number>,
-): { w: number; h: number } {
+): { w: number; ar: number; coverH: number } {
   const ar = coverAspect(book, measured);
   const w = Math.min(300, Math.max(200, 410 * ar));
-  const h = w / ar + INFO_H;
-  return { w, h };
+  return { w, ar, coverH: w / ar };
 }
 
 export function Bookshelf({ initialBooks }: Props) {
@@ -353,7 +351,8 @@ export function Bookshelf({ initialBooks }: Props) {
                     "--bg": bg,
                     "--fg": fg,
                     "--selw": `${size.w}px`,
-                    "--selh": `${size.h}px`,
+                    "--selh": `${size.coverH}px`,
+                    "--ar": size.ar,
                   } as React.CSSProperties
                 }
                 onClick={() => {
@@ -388,7 +387,7 @@ export function Bookshelf({ initialBooks }: Props) {
                       src={b.cover_url!}
                       alt={`ปกหนังสือ ${b.title}`}
                       width={Math.round(size.w * 3)}
-                      height={Math.round(size.h * 3)}
+                      height={Math.round(size.coverH * 3)}
                       sizes={`${Math.round(size.w)}px`}
                       unoptimized
                       className="cover-img"
