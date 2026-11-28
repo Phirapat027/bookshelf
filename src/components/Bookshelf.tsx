@@ -222,10 +222,7 @@ export function Bookshelf({ initialBooks }: Props) {
       <header>
         <div className="hdt">
           <h1>Dokyah</h1>
-          <p>
-            {books.length} เล่มบนชั้น (แสดง {visible.length}) · กดเล่มเพื่อดึงออก
-            กดซ้ำเพื่ออ่านรายละเอียด
-          </p>
+          <p>{visible.length} รายการ</p>
         </div>
         <div className="hdt-tools">
           <div className="sb">
