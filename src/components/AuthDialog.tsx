@@ -86,7 +86,7 @@ export function AuthDialog({ open, onClose, onAuthed }: Props) {
         onClick={onClose}
         aria-label="ปิด"
       >
-        ปิด
+        ×
       </button>
       <div className="tabs" role="tablist">
         <button

@@ -222,7 +222,7 @@ export function BookDetail({
     >
       <div className="detail">
         <button type="button" className="btn x" onClick={onClose} aria-label="ปิด">
-          ปิด
+          ×
         </button>
         <div className="pcv">
           {hasCover ? (

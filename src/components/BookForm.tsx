@@ -150,7 +150,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         onClick={onClose}
         aria-label="ปิด"
       >
-        ปิด
+        ×
       </button>
       <h2 style={{ paddingRight: 56 }}>{isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}</h2>
       <form className="grid" onSubmit={save}>
