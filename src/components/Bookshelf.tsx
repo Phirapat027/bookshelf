@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import type {
   BookFormat,
@@ -303,12 +304,14 @@ export function Bookshelf({ initialBooks }: Props) {
         <div className="wrap">
           <div className="hd-top">
             <h1 className="logo">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2.5" y="8" width="5.5" height="13" rx="1" />
-                <rect x="9.25" y="5" width="5.5" height="16" rx="1" />
-                <rect x="16" y="10" width="5.5" height="11" rx="1" />
-              </svg>
-              Dokyah
+              <Link href="/" className="logo-link">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2.5" y="8" width="5.5" height="13" rx="1" />
+                  <rect x="9.25" y="5" width="5.5" height="16" rx="1" />
+                  <rect x="16" y="10" width="5.5" height="11" rx="1" />
+                </svg>
+                Dokyah
+              </Link>
             </h1>
             <div className="hd-tools">
               <div className="sb">

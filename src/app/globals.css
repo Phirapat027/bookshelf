@@ -77,6 +77,13 @@ header {
   margin: 0;
   flex: none;
 }
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
 .logo svg {
   width: 30px;
   height: 30px;
