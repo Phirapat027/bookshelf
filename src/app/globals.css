@@ -257,7 +257,7 @@ textarea {
   justify-content: safe center;
   gap: 10px;
   overflow-x: auto;
-  padding: 38px 32px 180px;
+  padding: 38px 32px 170px;
   min-height: 500px;
   scroll-behavior: smooth;
   perspective: 1600px;

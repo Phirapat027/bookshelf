@@ -255,7 +255,7 @@ export function Bookshelf({ initialBooks }: Props) {
         const r = el.getBoundingClientRect();
         setInfoPos({
           left: r.left + r.width / 2 - sr.left + shelf.scrollLeft,
-          top: r.bottom - sr.top + 28,
+          top: r.bottom - sr.top + 16,
         });
       }
     }
