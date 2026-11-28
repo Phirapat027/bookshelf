@@ -20,6 +20,16 @@ import {
   type SeedBookSpec,
 } from "./lib/book-search";
 
+// tsx does not auto-load env files — load .env.local / .env manually.
+for (const f of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(f);
+    break;
+  } catch {
+    /* try next */
+  }
+}
+
 const BOOKS: SeedBookSpec[] = [
   { expectedTitle: "ความสุขของกะทิ", expectedAuthor: "งามพรรณ เวชชาชีวะ" },
   { expectedTitle: "คำพิพากษา", expectedAuthor: "ชาติ กอบจิตติ" },

@@ -5,6 +5,15 @@
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 
+for (const f of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(f);
+    break;
+  } catch {
+    /* try next */
+  }
+}
+
 const MIN_BYTES = 5 * 1024;
 
 async function checkCover(url: string): Promise<{ ok: boolean; reason?: string }> {
