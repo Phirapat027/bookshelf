@@ -144,6 +144,11 @@ as $$
   );
 $$;
 
+-- Explicit table privileges (RLS policies below do the real enforcement).
+grant select on public.books, public.book_sources, public.reviews to anon, authenticated;
+grant insert, update, delete on public.books, public.book_sources, public.reviews to authenticated;
+grant select, insert, update, delete on public.books, public.book_sources, public.reviews to service_role;
+
 -- ---------- RLS ----------
 alter table public.profiles enable row level security;
 alter table public.books enable row level security;
@@ -227,3 +232,5 @@ create policy reviews_delete_own_or_admin on public.reviews
   using (auth.uid() = user_id or public.is_admin());
 
 -- book_stats is a view; RLS on underlying reviews applies via security_invoker.
+-- Explicit grant: default table privileges may not cover views.
+grant select on public.book_stats to anon, authenticated;
