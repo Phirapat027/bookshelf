@@ -310,6 +310,49 @@ export function Bookshelf({ initialBooks }: Props) {
               </svg>
               Dokyah
             </h1>
+            <div className="hd-tools">
+              <div className="sb">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-4-4" />
+                </svg>
+                <input
+                  type="search"
+                  placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
+                  aria-label="ค้นหา"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <select
+                className="flt"
+                value={cat}
+                onChange={(e) => setCat(e.target.value)}
+                aria-label="หมวดหมู่"
+              >
+                <option value="ทั้งหมด">ทั้งหมด</option>
+                {BOOK_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="flt"
+                value={fmt}
+                onChange={(e) =>
+                  setFmt(e.target.value as BookFormat | "ทั้งหมด")
+                }
+                aria-label="รูปแบบ"
+              >
+                <option value="ทั้งหมด">ทั้งหมด</option>
+                {(["ebook", "print", "website"] as const).map((f) => (
+                  <option key={f} value={f}>
+                    {FORMAT_LABEL[f]}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="hd-acct">
               {user ? (
                 <div className="acct">
@@ -366,47 +409,6 @@ export function Bookshelf({ initialBooks }: Props) {
                 </button>
               )}
             </div>
-          </div>
-          <div className="hd-tools">
-            <div className="sb">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-4-4" />
-              </svg>
-              <input
-                type="search"
-                placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
-                aria-label="ค้นหา"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-            <select
-              className="flt"
-              value={cat}
-              onChange={(e) => setCat(e.target.value)}
-              aria-label="หมวดหมู่"
-            >
-              <option value="ทั้งหมด">ทั้งหมด</option>
-              {BOOK_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            <select
-              className="flt"
-              value={fmt}
-              onChange={(e) => setFmt(e.target.value as BookFormat | "ทั้งหมด")}
-              aria-label="รูปแบบ"
-            >
-              <option value="ทั้งหมด">ทั้งหมด</option>
-              {(["ebook", "print", "website"] as const).map((f) => (
-                <option key={f} value={f}>
-                  {FORMAT_LABEL[f]}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
         <div className="hd-sep" aria-hidden="true" />
