@@ -80,6 +80,14 @@ export function AuthDialog({ open, onClose, onAuthed }: Props) {
         if (e.target === dialogRef.current) onClose();
       }}
     >
+      <button
+        type="button"
+        className="btn x"
+        onClick={onClose}
+        aria-label="ปิด"
+      >
+        ปิด
+      </button>
       <div className="tabs" role="tablist">
         <button
           type="button"

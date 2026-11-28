@@ -144,7 +144,15 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         if (e.target === dialogRef.current) onClose();
       }}
     >
-      <h2>{isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}</h2>
+      <button
+        type="button"
+        className="btn x"
+        onClick={onClose}
+        aria-label="ปิด"
+      >
+        ปิด
+      </button>
+      <h2 style={{ paddingRight: 56 }}>{isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}</h2>
       <form className="grid" onSubmit={save}>
         <label className="w">
           ชื่อเรื่อง *
