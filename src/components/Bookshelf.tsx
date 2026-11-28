@@ -139,6 +139,18 @@ export function Bookshelf({ initialBooks }: Props) {
     });
   }, [books, cat, fmt, debounced]);
 
+  // Center the first book on initial load.
+  const didCenter = useRef(false);
+  useEffect(() => {
+    if (didCenter.current || visible.length === 0) return;
+    didCenter.current = true;
+    requestAnimationFrame(() => {
+      shelfRef.current
+        ?.querySelector(".book")
+        ?.scrollIntoView({ inline: "center", block: "nearest" });
+    });
+  }, [visible]);
+
   // Clear selection if it left the visible set.
   useEffect(() => {
     if (selectedId && !visible.some((b) => b.id === selectedId)) {
