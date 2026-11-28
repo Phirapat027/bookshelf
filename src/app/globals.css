@@ -89,6 +89,9 @@ header {
   gap: 22px;
   flex: none;
 }
+.signin-btn {
+  transform: translateX(-5%);
+}
 .btn.solid {
   background: var(--blue);
   border-color: var(--blue);

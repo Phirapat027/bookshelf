@@ -402,7 +402,7 @@ export function Bookshelf({ initialBooks }: Props) {
               ) : (
                 <button
                   type="button"
-                  className="btn"
+                  className="btn signin-btn"
                   onClick={() => setAuthOpen(true)}
                 >
                   เข้าสู่ระบบ
