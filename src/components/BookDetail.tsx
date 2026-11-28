@@ -196,9 +196,10 @@ export function BookDetail({
   async function deleteBook() {
     if (!isAdmin || !book) return;
     if (!window.confirm(`ลบ “${book.title}” ออกจากชั้นหนังสือ?`)) return;
-    const supabase = createClient();
-    const { error: err } = await supabase.from("books").delete().eq("id", book.id);
-    if (err) {
+    const res = await fetch(`/api/books?id=${encodeURIComponent(book.id)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
       setError("ลบหนังสือไม่สำเร็จ");
       return;
     }

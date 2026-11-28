@@ -15,7 +15,7 @@ const sans = IBM_Plex_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "Dokyah — ชั้นหนังสือ",
+  title: "Dokyah",
   description: "ชั้นหนังสือดิจิทัล แสดงหนังสือจริงพร้อมปกจริง รีวิว และค้นหา",
 };
 

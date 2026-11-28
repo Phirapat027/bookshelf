@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/client";
 import { isValidIsbn } from "@/lib/isbn";
 import type { BookFormat, BookWithMeta } from "@/lib/supabase/database.types";
 
@@ -138,9 +137,9 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const supabase = createClient();
     try {
-      const row = {
+      const payload = {
+        ...(isEdit && book ? { id: book.id } : {}),
         isbn: form.isbn || null,
         title: form.title.trim(),
         author: form.author?.trim() || null,
@@ -154,47 +153,25 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         cover_width: form.cover_width ?? null,
         cover_height: form.cover_height ?? null,
         cover_source:
-          form.cover_url && !form.cover_source ? "manual" : form.cover_source,
+          form.cover_url && !form.cover_source ? "manual" : (form.cover_source ?? null),
         dominant_color: form.dominant_color ?? null,
         text_color: form.text_color ?? null,
+        sources,
       };
-      let bookId: string;
-      if (isEdit && book) {
-        const { error: err } = await supabase
-          .from("books")
-          .update(row)
-          .eq("id", book.id);
-        if (err) throw err;
-        bookId = book.id;
-        await supabase.from("book_sources").delete().eq("book_id", bookId);
-      } else {
-        const { data, error: err } = await supabase
-          .from("books")
-          .insert(row)
-          .select("id")
-          .single();
-        if (err) throw err;
-        bookId = data.id;
-      }
-      if (sources.length) {
-        const { error: err } = await supabase.from("book_sources").insert(
-          sources.map((s) => ({
-            book_id: bookId,
-            label: s.label,
-            url: s.url || null,
-          })),
-        );
-        if (err) throw err;
+      const res = await fetch("/api/books", {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "บันทึกหนังสือไม่สำเร็จ กรุณาลองใหม่");
+        return;
       }
       onSaved();
       onClose();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "";
-      setError(
-        msg.includes("duplicate") || msg.includes("23505")
-          ? "มีหนังสือที่ใช้ ISBN นี้อยู่แล้ว"
-          : "บันทึกหนังสือไม่สำเร็จ กรุณาลองใหม่",
-      );
+    } catch {
+      setError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่");
     } finally {
       setBusy(false);
     }
