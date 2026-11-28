@@ -376,8 +376,9 @@ export function Bookshelf({ initialBooks }: Props) {
                     <Image
                       src={b.cover_url!}
                       alt={`ปกหนังสือ ${b.title}`}
-                      width={b.cover_width ?? 300}
-                      height={b.cover_height ?? 450}
+                      width={Math.round(size.w * 3)}
+                      height={Math.round(size.h * 3)}
+                      sizes={`${Math.round(size.w)}px`}
                       className="cover-img"
                       onLoad={(e) => {
                         const img = e.currentTarget;

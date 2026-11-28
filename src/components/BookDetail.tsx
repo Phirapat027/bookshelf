@@ -229,8 +229,11 @@ export function BookDetail({
             <Image
               src={book.cover_url!}
               alt={`ปกหนังสือ ${book.title}`}
-              width={book.cover_width ?? 300}
-              height={book.cover_height ?? 450}
+              width={Math.round(
+                ((book.cover_width ?? 300) / (book.cover_height ?? 450)) * 720,
+              )}
+              height={720}
+              sizes="240px"
               priority
             />
           ) : (
