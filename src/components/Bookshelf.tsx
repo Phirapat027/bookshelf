@@ -311,18 +311,6 @@ export function Bookshelf({ initialBooks }: Props) {
               Dokyah
             </h1>
             <div className="hd-acct">
-              {isAdmin && (
-                <button
-                  type="button"
-                  className="btn solid"
-                  onClick={() => {
-                    setEditingBook(null);
-                    setFormOpen(true);
-                  }}
-                >
-                  เพิ่มหนังสือ
-                </button>
-              )}
               {user ? (
                 <div className="acct">
                   <button
@@ -342,6 +330,19 @@ export function Bookshelf({ initialBooks }: Props) {
                   </button>
                   {acctOpen && (
                     <div className="acct-menu" role="menu">
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setAcctOpen(false);
+                            setEditingBook(null);
+                            setFormOpen(true);
+                          }}
+                        >
+                          เพิ่มหนังสือ
+                        </button>
+                      )}
                       <button
                         type="button"
                         role="menuitem"
