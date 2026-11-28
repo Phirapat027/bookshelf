@@ -71,6 +71,11 @@ export function Bookshelf({ initialBooks }: Props) {
   const [failedCovers, setFailedCovers] = useState<Set<string>>(new Set());
   const [coverAr, setCoverAr] = useState<Record<string, number>>({});
   const [acctOpen, setAcctOpen] = useState(false);
+  const [infoBook, setInfoBook] = useState<BookWithMeta | null>(null);
+  const [infoFade, setInfoFade] = useState(false);
+  const [infoPos, setInfoPos] = useState<{ left: number; top: number } | null>(
+    null,
+  );
   const shelfRef = useRef<HTMLDivElement>(null);
 
   // Sync when server refetches (router.refresh after mutations).
@@ -216,6 +221,54 @@ export function Bookshelf({ initialBooks }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [moveSelection]);
+
+  // Fade-swap the floating info when the selected book changes.
+  useEffect(() => {
+    const b = visible.find((x) => x.id === selectedId) ?? null;
+    if (!b) {
+      setInfoBook(null);
+      setInfoPos(null);
+      return;
+    }
+    if (infoBook?.id === b.id) return;
+    setInfoFade(true);
+    const t = setTimeout(() => {
+      setInfoBook(b);
+      setInfoFade(false);
+    }, 160);
+    return () => clearTimeout(t);
+  }, [selectedId, visible, infoBook]);
+
+  // Measure the spot below the pulled book (re-run after width transitions).
+  useEffect(() => {
+    if (!shelfRef.current || !selectedId) {
+      setInfoPos(null);
+      return;
+    }
+    function measure() {
+      const el = shelfRef.current?.querySelector<HTMLElement>(
+        `.book[data-id="${selectedId}"]`,
+      );
+      const shelf = shelfRef.current;
+      const sr = shelf?.getBoundingClientRect();
+      if (shelf && sr) {
+        const r = el.getBoundingClientRect();
+        setInfoPos({
+          left: r.left + r.width / 2 - sr.left + shelf.scrollLeft,
+          top: r.bottom - sr.top + 28,
+        });
+      }
+    }
+    measure();
+    const raf = requestAnimationFrame(measure);
+    const t = setTimeout(measure, 700);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      window.removeEventListener("resize", measure);
+    };
+  }, [selectedId, visible, coverAr]);
 
   // Preload covers of neighbors (±2) around the selected book.
   useEffect(() => {
@@ -469,17 +522,30 @@ export function Bookshelf({ initialBooks }: Props) {
                       </span>
                     </span>
                   )}
-                  <div className="cv-info">
-                    <b>{b.title}</b>
-                    <span>{b.author ?? "ไม่ระบุผู้แต่ง"}</span>
-                    <em>
-                      {[b.category, b.year].filter(Boolean).join(" · ") || "-"}
-                    </em>
-                  </div>
                 </span>
               </button>
             );
           })
+        )}
+        {infoBook && infoPos && (
+          <div
+            className="info"
+            style={{
+              left: infoPos.left,
+              top: infoPos.top,
+              opacity: infoFade ? 0 : 1,
+            }}
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <h2>{infoBook.title}</h2>
+            <p className="author">{infoBook.author ?? "ไม่ระบุผู้แต่ง"}</p>
+            <p className="meta">
+              {[infoBook.category, infoBook.year]
+                .filter(Boolean)
+                .join(" / ") || "-"}
+            </p>
+          </div>
         )}
       </div>
 
