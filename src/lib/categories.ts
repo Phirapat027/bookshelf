@@ -1,0 +1,15 @@
+export const BOOK_CATEGORIES = [
+  "นิยายรัก",
+  "นิยายดรามา",
+  "นิยายรักวัยรุ่น",
+  "นิยายรักสำหรับผู้ใหญ่",
+  "แฟนตาซี",
+  "Sci-fi",
+  "สืบสวน",
+  "ผจญภัย",
+  "สยองขวัญ",
+  "สะท้อนสังคม",
+  "วรรณกรรม",
+] as const;
+
+export type BookCategory = (typeof BOOK_CATEGORIES)[number];

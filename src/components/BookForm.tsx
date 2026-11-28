@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { BookFormat, BookWithMeta } from "@/lib/supabase/database.types";
+import { BOOK_CATEGORIES } from "@/lib/categories";
 
 interface Props {
   open: boolean;
@@ -179,12 +180,21 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         </label>
         <label>
           หมวดหมู่
-          <input
+          <select
             value={form.category}
             onChange={(e) => set("category", e.target.value)}
-            maxLength={100}
-            placeholder="เช่น นิยาย"
-          />
+          >
+            <option value="">ไม่ระบุ</option>
+            {BOOK_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+            {form.category &&
+              !(BOOK_CATEGORIES as readonly string[]).includes(
+                form.category,
+              ) && <option value={form.category}>{form.category}</option>}
+          </select>
         </label>
         <label>
           รูปแบบ

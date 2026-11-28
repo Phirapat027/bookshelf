@@ -11,6 +11,7 @@ import type {
 import { AuthDialog } from "@/components/AuthDialog";
 import { BookDetail } from "@/components/BookDetail";
 import { BookForm } from "@/components/BookForm";
+import { BOOK_CATEGORIES } from "@/lib/categories";
 
 interface Props {
   initialBooks: BookWithMeta[];
@@ -115,12 +116,6 @@ export function Bookshelf({ initialBooks }: Props) {
       subscription.unsubscribe();
     };
   }, []);
-
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    for (const b of books) if (b.category) set.add(b.category);
-    return ["ทั้งหมด", ...Array.from(set).sort((a, b) => a.localeCompare(b, "th"))];
-  }, [books]);
 
   const visible = useMemo(() => {
     return books.filter((b) => {
@@ -275,18 +270,19 @@ export function Bookshelf({ initialBooks }: Props) {
           />
         </div>
         <div className="fl">
-          <div className="seg" role="group" aria-label="หมวดหมู่">
-            {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={cat === c ? "on" : ""}
-                onClick={() => setCat(c)}
-              >
+          <select
+            className="flt"
+            value={cat}
+            onChange={(e) => setCat(e.target.value)}
+            aria-label="หมวดหมู่"
+          >
+            <option value="ทั้งหมด">หมวดหมู่: ทั้งหมด</option>
+            {BOOK_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
                 {c}
-              </button>
+              </option>
             ))}
-          </div>
+          </select>
           <div className="seg" role="group" aria-label="รูปแบบ">
             {(["ทั้งหมด", "ebook", "print"] as const).map((f) => (
               <button
