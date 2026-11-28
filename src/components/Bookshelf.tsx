@@ -251,7 +251,7 @@ export function Bookshelf({ initialBooks }: Props) {
       );
       const shelf = shelfRef.current;
       const sr = shelf?.getBoundingClientRect();
-      if (shelf && sr) {
+      if (el && shelf && sr) {
         const r = el.getBoundingClientRect();
         setInfoPos({
           left: r.left + r.width / 2 - sr.left + shelf.scrollLeft,

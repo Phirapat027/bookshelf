@@ -1,11 +1,25 @@
+@font-face {
+  font-family: "TH Sarabun New";
+  src: url("/fonts/THSarabunNew.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TH Sarabun New";
+  src: url("/fonts/THSarabunNew-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --paper: #ecebe3;
   --ink: #17171d;
   --blue: #1f3fbf;
   --mute: #5d5d66;
   --card: #f6f5ef;
-  --serif: var(--font-serif), "Noto Serif Thai", Georgia, serif;
-  --sans: var(--font-sans), "IBM Plex Sans Thai", system-ui, sans-serif;
+  --serif: "TH Sarabun New", "Noto Serif Thai", Georgia, serif;
+  --sans: "TH Sarabun New", "IBM Plex Sans Thai", system-ui, sans-serif;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
