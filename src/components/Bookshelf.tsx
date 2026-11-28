@@ -28,7 +28,6 @@ const SPINE_BADGE: Record<BookFormat, string> = {
 };
 
 const COVER_ASPECT_FALLBACK = 2 / 3;
-const CARD_PAD = 36; // .cv padding 18px × 2
 
 function coverAspect(
   book: BookWithMeta,
@@ -48,7 +47,7 @@ function cardSize(
 ): { w: number; h: number } {
   const ar = coverAspect(book, measured);
   const w = Math.min(300, Math.max(200, 410 * ar));
-  const h = (w - CARD_PAD) / ar + CARD_PAD;
+  const h = w / ar;
   return { w, h };
 }
 
