@@ -55,7 +55,7 @@ body {
   font: 400 16px/1.65 var(--sans);
 }
 header {
-  padding-top: 18px;
+  padding-top: 22px;
 }
 .wrap {
   max-width: 1240px;
@@ -182,11 +182,11 @@ header {
 }
 .hd-sep {
   border-top: 1px solid var(--ink);
-  margin-top: 16px;
+  margin-top: 20px;
 }
 .hd-count {
   margin: 0;
-  padding: 11px 0;
+  padding: 13px 0;
   font-size: 13px;
   color: var(--mute);
 }
@@ -278,7 +278,7 @@ textarea {
   justify-content: safe center;
   gap: 10px;
   overflow-x: auto;
-  padding: 38px 32px 170px;
+  padding: 46px 32px 170px;
   min-height: 500px;
   scroll-behavior: smooth;
   perspective: 1600px;
