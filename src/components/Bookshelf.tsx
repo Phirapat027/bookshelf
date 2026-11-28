@@ -28,14 +28,28 @@ const SPINE_BADGE: Record<BookFormat, string> = {
 };
 
 const COVER_ASPECT_FALLBACK = 2 / 3;
+const CARD_PAD = 36; // .cv padding 18px × 2
 
-function selectedWidth(book: BookWithMeta): string {
-  const ar =
-    book.cover_width && book.cover_height
+function coverAspect(
+  book: BookWithMeta,
+  measured: Record<string, number>,
+): number {
+  return (
+    measured[book.id] ??
+    (book.cover_width && book.cover_height
       ? book.cover_width / book.cover_height
-      : COVER_ASPECT_FALLBACK;
-  const px = Math.min(300, Math.max(200, 410 * ar));
-  return `${px}px`;
+      : COVER_ASPECT_FALLBACK)
+  );
+}
+
+function cardSize(
+  book: BookWithMeta,
+  measured: Record<string, number>,
+): { w: number; h: number } {
+  const ar = coverAspect(book, measured);
+  const w = Math.min(300, Math.max(200, 410 * ar));
+  const h = (w - CARD_PAD) / ar + CARD_PAD;
+  return { w, h };
 }
 
 export function Bookshelf({ initialBooks }: Props) {
@@ -54,6 +68,7 @@ export function Bookshelf({ initialBooks }: Props) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loadedCovers, setLoadedCovers] = useState<Set<string>>(new Set());
   const [failedCovers, setFailedCovers] = useState<Set<string>>(new Set());
+  const [coverAr, setCoverAr] = useState<Record<string, number>>({});
   const shelfRef = useRef<HTMLDivElement>(null);
 
   // Sync when server refetches (router.refresh after mutations).
@@ -311,6 +326,7 @@ export function Bookshelf({ initialBooks }: Props) {
             const coverReady = hasCover && loadedCovers.has(b.id);
             const bg = b.dominant_color ?? "var(--card)";
             const fg = b.text_color ?? "var(--ink)";
+            const size = cardSize(b, coverAr);
             return (
               <button
                 key={b.id}
@@ -326,7 +342,8 @@ export function Bookshelf({ initialBooks }: Props) {
                   {
                     "--bg": bg,
                     "--fg": fg,
-                    "--selw": selectedWidth(b),
+                    "--selw": `${size.w}px`,
+                    "--selh": `${size.h}px`,
                   } as React.CSSProperties
                 }
                 onClick={() => {
@@ -363,9 +380,16 @@ export function Bookshelf({ initialBooks }: Props) {
                       width={b.cover_width ?? 300}
                       height={b.cover_height ?? 450}
                       className="cover-img"
-                      onLoad={() =>
-                        setLoadedCovers((s) => new Set(s).add(b.id))
-                      }
+                      onLoad={(e) => {
+                        const img = e.currentTarget;
+                        if (img.naturalWidth && img.naturalHeight) {
+                          const ar = img.naturalWidth / img.naturalHeight;
+                          setCoverAr((s) =>
+                            s[b.id] === ar ? s : { ...s, [b.id]: ar },
+                          );
+                        }
+                        setLoadedCovers((s) => new Set(s).add(b.id));
+                      }}
                       onError={() =>
                         setFailedCovers((s) => new Set(s).add(b.id))
                       }

@@ -208,7 +208,7 @@ textarea {
 }
 .book.on {
   width: var(--selw, 230px);
-  height: 410px;
+  height: var(--selh, 410px);
   margin: 0 22px;
   --ty: -16px;
   --rz: -1.5deg;
@@ -230,9 +230,10 @@ textarea {
 }
 .sp .strip {
   width: 60%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  object-position: top center;
+  height: auto;
+  max-height: 52%;
+  object-fit: contain;
+  align-self: center;
   display: block;
 }
 .sp .spine-fallback {
