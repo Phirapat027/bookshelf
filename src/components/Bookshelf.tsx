@@ -379,6 +379,7 @@ export function Bookshelf({ initialBooks }: Props) {
                       width={Math.round(size.w * 3)}
                       height={Math.round(size.h * 3)}
                       sizes={`${Math.round(size.w)}px`}
+                      unoptimized
                       className="cover-img"
                       onLoad={(e) => {
                         const img = e.currentTarget;

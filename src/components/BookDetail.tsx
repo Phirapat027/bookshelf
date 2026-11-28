@@ -234,6 +234,7 @@ export function BookDetail({
               )}
               height={720}
               sizes="240px"
+              unoptimized
               priority
             />
           ) : (
