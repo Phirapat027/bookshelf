@@ -402,7 +402,7 @@ export function Bookshelf({ initialBooks }: Props) {
               ) : (
                 <button
                   type="button"
-                  className="hd-link"
+                  className="btn"
                   onClick={() => setAuthOpen(true)}
                 >
                   เข้าสู่ระบบ

@@ -160,17 +160,6 @@ header {
   background: var(--blue);
   color: #fff;
 }
-.hd-link {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  font-size: 15px;
-  color: var(--ink);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .hd-tools {
   display: flex;
   align-items: flex-end;
@@ -179,7 +168,7 @@ header {
   min-width: 0;
   flex-wrap: wrap;
   row-gap: 10px;
-  transform: translateX(-5%);
+  transform: translateX(7%);
 }
 .hd-sep {
   border-top: 1px solid var(--ink);
