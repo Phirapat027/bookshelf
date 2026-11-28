@@ -31,6 +31,7 @@ const SPINE_BADGE: Record<BookFormat, string> = {
 };
 
 const COVER_ASPECT_FALLBACK = 2 / 3;
+const INFO_H = 88; // .cv-info fixed height in px
 
 function coverAspect(
   book: BookWithMeta,
@@ -50,7 +51,7 @@ function cardSize(
 ): { w: number; h: number } {
   const ar = coverAspect(book, measured);
   const w = Math.min(300, Math.max(200, 410 * ar));
-  const h = w / ar;
+  const h = w / ar + INFO_H;
   return { w, h };
 }
 
@@ -415,6 +416,13 @@ export function Bookshelf({ initialBooks }: Props) {
                       </span>
                     </span>
                   )}
+                  <div className="cv-info">
+                    <b>{b.title}</b>
+                    <span>{b.author ?? "ไม่ระบุผู้แต่ง"}</span>
+                    <em>
+                      {[b.category, b.year].filter(Boolean).join(" · ") || "-"}
+                    </em>
+                  </div>
                 </span>
               </button>
             );
