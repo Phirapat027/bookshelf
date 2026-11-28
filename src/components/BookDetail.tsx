@@ -27,12 +27,6 @@ const FORMAT_LABEL: Record<string, string> = {
   both: "ทั้งสองแบบ",
 };
 
-const SOURCE_LABEL: Record<string, string> = {
-  google_books: "Google Books",
-  open_library: "Open Library",
-  manual: "ภาพปกที่เพิ่มเอง",
-};
-
 function Stars({ value, size = 18 }: { value: number; size?: number }) {
   const full = Math.round(value);
   return (
@@ -245,11 +239,6 @@ export function BookDetail({
               <small>{book.author ?? ""}</small>
               <span className="note">ไม่มีภาพปก</span>
             </div>
-          )}
-          {hasCover && book.cover_source && (
-            <p className="credit">
-              ภาพปก: {SOURCE_LABEL[book.cover_source] ?? book.cover_source}
-            </p>
           )}
         </div>
         <div className="body">
