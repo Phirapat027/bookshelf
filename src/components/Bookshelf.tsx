@@ -304,13 +304,9 @@ export function Bookshelf({ initialBooks }: Props) {
           <div className="hd-top">
             <h1 className="logo">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2zm0 0v13"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
+                <rect x="2.5" y="8" width="5.5" height="13" rx="1" />
+                <rect x="9.25" y="5" width="5.5" height="16" rx="1" />
+                <rect x="16" y="10" width="5.5" height="11" rx="1" />
               </svg>
               Dokyah
             </h1>

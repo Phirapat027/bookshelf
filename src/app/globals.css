@@ -76,8 +76,9 @@ header {
   margin: 0;
 }
 .logo svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
   flex: none;
 }
 .hd-acct {
