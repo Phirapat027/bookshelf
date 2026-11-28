@@ -53,6 +53,7 @@ export function Bookshelf({ initialBooks }: Props) {
   const [user, setUser] = useState<{ id: string; name: string } | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loadedCovers, setLoadedCovers] = useState<Set<string>>(new Set());
+  const [failedCovers, setFailedCovers] = useState<Set<string>>(new Set());
   const shelfRef = useRef<HTMLDivElement>(null);
 
   // Sync when server refetches (router.refresh after mutations).
@@ -135,11 +136,18 @@ export function Bookshelf({ initialBooks }: Props) {
 
   const pick = useCallback((id: string) => {
     setSelectedId(id);
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const center = () => {
       const el = shelfRef.current?.querySelector<HTMLElement>(
         `.book[data-id="${id}"]`,
       );
-      el?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      el?.scrollIntoView({
+        inline: "center",
+        block: "nearest",
+        behavior: reduced ? "auto" : "smooth",
+      });
     };
     // rAF so layout settles after width/margin transition starts.
     requestAnimationFrame(center);
@@ -299,7 +307,7 @@ export function Bookshelf({ initialBooks }: Props) {
                   ? "l"
                   : "r"
                 : "";
-            const hasCover = !!b.cover_url;
+            const hasCover = !!b.cover_url && !failedCovers.has(b.id);
             const coverReady = hasCover && loadedCovers.has(b.id);
             const bg = b.dominant_color ?? "var(--card)";
             const fg = b.text_color ?? "var(--ink)";
@@ -357,6 +365,9 @@ export function Bookshelf({ initialBooks }: Props) {
                       className="cover-img"
                       onLoad={() =>
                         setLoadedCovers((s) => new Set(s).add(b.id))
+                      }
+                      onError={() =>
+                        setFailedCovers((s) => new Set(s).add(b.id))
                       }
                     />
                   ) : (
