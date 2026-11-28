@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ชั้นหนังสือของฉัน</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ecebe3;--ink:#17171d;--blue:#1f3fbf;--mute:#5d5d66;--card:#f6f5ef;
+ --serif:"Noto Serif Thai",Georgia,serif;--sans:"IBM Plex Sans Thai",system-ui,sans-serif;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#14151b;--ink:#ecebe3;--blue:#8aa0ff;--mute:#a0a0aa;--card:#1c1d25}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#14151b;--ink:#ecebe3;--blue:#8aa0ff;--mute:#a0a0aa;--card:#1c1d25}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.65 var(--sans)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:28px 32px 0}
+h1{font:700 30px/1.2 var(--serif);margin:0}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--ink);background:none;padding:6px 16px;cursor:pointer}
+.btn:hover,.btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tools{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 32px 0}
+.sb{display:flex;align-items:center;gap:10px;width:min(560px,100%);border-bottom:2px solid var(--ink);padding:4px 2px}
+.sb:focus-within{border-color:var(--blue);color:var(--blue)}
+.sb svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.sb input{flex:1;min-width:0;border:0;background:none;font-size:18px;padding:6px 0;outline:none;color:var(--ink)}
+.fl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{border:0;border-right:1px solid var(--ink);background:none;padding:4px 14px;cursor:pointer;font-size:14px}
+.seg button:last-child{border:0}
+.seg button.on{background:var(--blue);color:#fff}
+.shelf{display:flex;align-items:flex-end;gap:10px;overflow-x:auto;padding:48px 32px 28px;min-height:500px;scroll-behavior:smooth;perspective:1600px}
+.book{flex:none;width:66px;height:360px;border:0;border-radius:4px;padding:0;cursor:pointer;position:relative;overflow:hidden;
+ background:var(--bg);color:var(--fg);box-shadow:0 14px 14px -10px rgba(0,0,0,.45);transform:rotateY(var(--ry,0deg)) translateY(var(--ty,0px)) rotate(var(--rz,0deg));transform-origin:center bottom;transition:width .65s cubic-bezier(.2,.9,.25,1.12),height .55s cubic-bezier(.2,.9,.25,1.12),margin .65s cubic-bezier(.2,.9,.25,1.12),transform .65s cubic-bezier(.2,.9,.3,1.2),box-shadow .4s}
+.book::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 16%,transparent 84%,rgba(0,0,0,.22));transition:opacity .4s}
+.book.l{--ry:20deg}.book.r{--ry:-20deg}
+.book:hover{--ty:-8px}
+.book.on{width:230px;height:410px;margin:0 22px;--ty:-16px;--rz:-1.5deg;--ry:0deg;box-shadow:0 28px 28px -14px rgba(0,0,0,.5)}.book.on::after{opacity:.3}
+.sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0;transition:opacity .2s}
+.sp b{writing-mode:vertical-rl;font:700 19px/1 var(--serif);max-height:250px;overflow:hidden}
+.sp i{font:600 10px/1 var(--sans);border:1px solid;padding:2px 4px;font-style:normal}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--fg);opacity:.75}
+.cv{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;opacity:0;transform:translateY(16px);transition:opacity .3s .1s,transform .6s .1s cubic-bezier(.2,.9,.3,1);text-align:left}
+.cv b{font:700 27px/1.3 var(--serif)}
+.cv small{margin-top:8px;font-size:13px;opacity:.85}
+.cv .sun{width:120px;height:120px;border-radius:50%;background:var(--fg);opacity:.2;margin:auto auto 0}
+.cv em{font-style:normal;font-size:12px;margin-top:14px;border-top:1px solid;padding-top:6px}
+.book.on .sp{opacity:0}.book.on .cv{opacity:1;transform:none}
+.empty{margin:auto;color:var(--mute);padding:80px 0}
+.detail{display:grid;grid-template-columns:240px 1fr;gap:32px;padding:36px 32px 28px;position:relative}
+dialog.pg{width:min(1020px,96vw);max-height:94vh;padding:0}
+.x{position:absolute;top:12px;right:14px}
+.pcv{background:var(--bg);color:var(--fg);padding:18px;display:flex;flex-direction:column;height:380px;border-radius:4px;box-shadow:0 18px 20px -12px rgba(0,0,0,.5)}
+.pcv b{font:700 26px/1.3 var(--serif)}.pcv small{margin-top:8px;font-size:13px;opacity:.85}
+.pcv .sun{width:110px;height:110px;border-radius:50%;background:var(--fg);opacity:.2;margin:auto auto 0}
+.pcv em{font-style:normal;font-size:12px;margin-top:12px;border-top:1px solid;padding-top:6px}
+.hd{margin-bottom:20px;padding-right:56px}
+.hd h2{font:700 34px/1.3 var(--serif);margin:0}
+.hd .by{color:var(--blue);margin:2px 0 6px}
+.stars{color:var(--blue);letter-spacing:3px;font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ink);border:1px solid var(--ink);margin:0 0 24px}
+.facts div{padding:10px 14px;background:var(--card)}
+.facts dt{color:var(--mute);font-size:13px}
+.facts dd{margin:0;font-weight:500}
+.cols{display:block}
+.detail h3{font:600 15px var(--sans);margin:0 0 4px;color:var(--blue)}
+.detail p{margin:0 0 20px;font-family:var(--serif);line-height:1.9}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips span{border:1px solid var(--blue);color:var(--blue);padding:0 12px;font-size:14px}
+.acts{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--ink);padding-top:16px;margin-top:8px}
+dialog{border:1px solid var(--ink);background:var(--card);color:var(--ink);padding:24px;width:min(560px,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 12px;font:700 22px var(--serif)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:2px}
+label.w{grid-column:1/-1}
+label input,label select,label textarea{border:1px solid var(--ink);background:var(--paper);padding:6px 8px;font-size:15px;color:var(--ink)}
+.fa{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+@media (max-width:720px){.detail{grid-template-columns:1fr;padding:48px 20px 24px}.pcv{height:260px}.facts{grid-template-columns:repeat(2,1fr)}.hd h2{font-size:26px}.hd{padding-right:0}header,.tools{padding-left:20px;padding-right:20px}.shelf{padding-left:20px}form{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>ชั้นหนังสือของฉัน</h1><p id="count"></p></div>
+ <button class="btn" id="add">เพิ่มหนังสือ</button>
+</header>
+<div class="tools">
+ <div class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์" aria-label="ค้นหา"></div>
+ <div class="fl"><div class="seg" id="cats" aria-label="หมวดหมู่"></div><div class="seg" id="fmts" aria-label="รูปแบบ"></div></div>
+</div>
+<div class="shelf" id="shelf" role="listbox" aria-label="ชั้นหนังสือ"></div>
+<dialog class="pg" id="dd" aria-label="รายละเอียดหนังสือ"><div class="detail" id="detail"></div></dialog>
+
+<dialog id="dlg">
+ <h2>เพิ่มหนังสือเล่มใหม่</h2>
+ <form id="f" method="dialog">
+  <label class="w">ชื่อเรื่อง<input name="title" required></label>
+  <label>ผู้แต่ง<input name="author" required></label>
+  <label>สำนักพิมพ์<input name="pub"></label>
+  <label>หมวดหมู่<input name="cat" placeholder="เช่น นิยาย" required></label>
+  <label>รูปแบบ<select name="fmt"><option>หนังสือเล่ม</option><option>อีบุ๊ก</option><option>ทั้งสองแบบ</option></select></label>
+  <label>ปีที่ออก<input name="year" type="number" min="1000" max="2100"></label>
+  <label>ราคา (บาท)<input name="price" type="number" min="0"></label>
+  <label class="w">เรื่องย่อ<textarea name="syn" rows="3"></textarea></label>
+  <label class="w">รีวิวของฉัน<textarea name="rev" rows="3"></textarea></label>
+  <label>คะแนน (1–5)<input name="rate" type="number" min="1" max="5" value="4"></label>
+  <label>อ่านได้ที่ (คั่นด้วยจุลภาค)<input name="where" placeholder="Meb, ห้องสมุด"></label>
+  <div class="fa"><button type="button" class="btn" id="cancel">ยกเลิก</button><button class="btn on" value="ok">บันทึก</button></div>
+ </form>
+</dialog>
+
+<script>
+const KEY="bookshelf-v1";
+const PAL=[["#8f1d1d","#f3e6d3"],["#1c1c22","#ecebe3"],["#1f3fbf","#f3f1e8"],["#e6d8b8","#1f3fbf"],["#1f5a3a","#f1ecd9"],["#c9502f","#fbefe2"]];
+const SEED=[
+{id:1,title:"ประตูสีแดง",author:"นภา วงศ์สุวรรณ",pub:"สำนักพิมพ์ตะวันรอน",cat:"นิยาย",fmt:"หนังสือเล่ม",year:2019,price:285,syn:"หญิงสาวที่กลับมาบ้านเก่าริมคลองพบประตูบานหนึ่งที่ไม่เคยมีอยู่ในความทรงจำ และเบื้องหลังประตูคือเรื่องราวของครอบครัวที่ถูกลืม",rev:"จังหวะเล่าช้าแต่ลึก ฉากบ้านริมคลองชวนให้นึกถึงบ้านตัวเองมาก",rate:5,where:"ร้านหนังสือทั่วไป, ห้องสมุดประชาชน",c:0},
+{id:2,title:"หุบเขาไร้เสียง",author:"ธีรภัทร์ ใจดี",pub:"แสงดาวบุ๊คส์",cat:"ผจญภัย",fmt:"อีบุ๊ก",year:2021,price:149,syn:"นักสำรวจสามคนเดินทางเข้าหุบเขาที่ว่ากันว่าไม่มีเสียงใดดังได้ และพบว่าความเงียบก็มีเจ้าของ",rev:"ตอนกลางเรื่องยืดไปหน่อย แต่ตอนจบคุ้มค่า",rate:4,where:"Meb, Ookbee",c:1},
+{id:3,title:"ชั่วโมงสีน้ำเงิน",author:"อรอนงค์ ศรีสุข",pub:"สำนักพิมพ์ใบไม้",cat:"วรรณกรรม",fmt:"ทั้งสองแบบ",year:2017,price:320,syn:"รวมเรื่องสั้นสิบสองเรื่องว่าด้วยช่วงเวลาหลังพระอาทิตย์ตกก่อนฟ้ามืดสนิท เวลาที่คนเรามักพูดความจริง",rev:"เรื่องที่สี่และเรื่องที่เก้าดีที่สุด อ่านก่อนนอนได้วันละเรื่อง",rate:5,where:"Meb, ร้านหนังสืออิสระ",c:2},
+{id:4,title:"แม่น้ำแห่งเกลือ",author:"กิตติ พรหมมา",pub:"สำนักพิมพ์ตะวันรอน",cat:"สารคดี",fmt:"หนังสือเล่ม",year:2015,price:350,syn:"บันทึกการเดินทางตามเส้นทางขนส่งเกลือโบราณ ผ่านหมู่บ้านที่ยังรักษาวิธีทำเกลือแบบดั้งเดิม",rev:"ภาพถ่ายสวย ข้อมูลแน่น เหมาะเป็นหนังสือเล่มวางโต๊ะ",rate:4,where:"ห้องสมุดมหาวิทยาลัย",c:3},
+{id:5,title:"ฤดูร้อนสุดท้าย",author:"ปรียา แก้วมณี",pub:"แสงดาวบุ๊คส์",cat:"นิยาย",fmt:"อีบุ๊ก",year:2023,price:129,syn:"เพื่อนสนิทสี่คนนัดกันไปทะเลเป็นครั้งสุดท้ายก่อนแยกย้ายไปใช้ชีวิตคนละเมือง",rev:"อ่านจบในวันเดียว ร้องไห้สองรอบ",rate:4,where:"Meb, Ookbee, Google Play Books",c:4},
+{id:6,title:"ถนนสายเขียว",author:"สมชาย ลือชา",pub:"สำนักพิมพ์ใบไม้",cat:"สารคดี",fmt:"หนังสือเล่ม",year:2020,price:240,syn:"เล่าเรื่องการปลูกป่าในเมืองและเพื่อนบ้านที่ช่วยกันเปลี่ยนซอยตันให้เป็นสวนสาธารณะ",rev:"ให้แรงบันดาลใจ แต่บทท้ายๆ ซ้ำกับบทแรก",rate:3,where:"ร้านหนังสือทั่วไป",c:5}
+];
+let books=load(),sel=null,cat="ทั้งหมด",fmt="ทั้งหมด",qs="";
+function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return SEED.slice()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(books))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function seg(el,items,cur,fn){el.innerHTML=items.map(x=>`<button type="button" class="${x===cur?"on":""}">${esc(x)}</button>`).join("");
+ [...el.children].forEach((b,i)=>b.onclick=()=>fn(items[i]))}
+function vis(){return books.filter(b=>(cat==="ทั้งหมด"||b.cat===cat)&&(fmt==="ทั้งหมด"||b.fmt===fmt||b.fmt==="ทั้งสองแบบ"&&fmt!=="ทั้งหมด")&&(b.title+b.author+b.pub).toLowerCase().includes(qs))}
+function render(){
+ const cats=["ทั้งหมด",...new Set(books.map(b=>b.cat))];
+ if(!cats.includes(cat))cat="ทั้งหมด";
+ seg($("cats"),cats,cat,v=>{cat=v;render()});
+ seg($("fmts"),["ทั้งหมด","อีบุ๊ก","หนังสือเล่ม"],fmt,v=>{fmt=v;render()});
+ const list=vis();
+ if(!list.find(b=>b.id===sel))sel=null;
+ $("count").textContent=`${books.length} เล่มบนชั้น (แสดง ${list.length}) · กดเล่มเพื่อดึงออก กดซ้ำเพื่ออ่านรายละเอียด`;
+ $("shelf").innerHTML=list.length?list.map(b=>{const p=PAL[b.c%PAL.length];
+  return `<button class="book ${b.id===sel?"on":""}" data-id="${b.id}" role="option" aria-selected="${b.id===sel}" style="--bg:${p[0]};--fg:${p[1]}" aria-label="${esc(b.title)}">
+  <span class="sp"><span class="dot"></span><b>${esc(b.title)}</b><i>${b.fmt==="อีบุ๊ก"?"E":b.fmt==="ทั้งสองแบบ"?"E+":"เล่ม"}</i></span>
+  <span class="cv"><b>${esc(b.title)}</b><small>${esc(b.author)}</small><span class="sun"></span><em>${esc(b.pub)} ${b.year||""}</em></span></button>`}).join(""):`<p class="empty">ไม่พบหนังสือที่ตรงกับตัวกรอง ลองเลือก “ทั้งหมด” หรือล้างคำค้นหา</p>`;
+ document.querySelectorAll(".book").forEach(el=>el.onclick=()=>{const id=+el.dataset.id;if(id===sel){detail();$("dd").showModal();return}pick(id)});
+if(sel!=null)pick(sel)
+}
+function pick(id){sel=id;let past=false;document.querySelectorAll(".book").forEach(el=>{const on=+el.dataset.id===id;if(on)past=true;el.classList.toggle("on",on);el.classList.toggle("l",!on&&!past);el.classList.toggle("r",!on&&past);el.setAttribute("aria-selected",on)});const go=()=>{const o=document.querySelector(".book.on");o&&o.scrollIntoView({inline:"center",block:"nearest"})};go();setTimeout(go,380)}
+function detail(){
+ const b=books.find(x=>x.id===sel),d=$("detail");
+ if(!b){d.innerHTML="";return}
+ const r=Math.max(0,Math.min(5,+b.rate||0));
+ d.innerHTML=`<button class="btn x" id="xb" aria-label="ปิด">ปิด</button><div class="pcv" style="--bg:${PAL[b.c%PAL.length][0]};--fg:${PAL[b.c%PAL.length][1]}"><b>${esc(b.title)}</b><small>${esc(b.author)}</small><span class="sun"></span><em>${esc(b.pub)} ${b.year||""}</em></div><div class="body"><div class="hd"><h2>${esc(b.title)}</h2><p class="by">${esc(b.author)}</p></div>
+ <dl class="facts"><div><dt>สำนักพิมพ์</dt><dd>${esc(b.pub)||"-"}</dd></div><div><dt>หมวดหมู่</dt><dd>${esc(b.cat)}</dd></div><div><dt>รูปแบบ</dt><dd>${esc(b.fmt)}</dd></div><div><dt>ปีที่ออก</dt><dd>${b.year||"-"}</dd></div><div><dt>ราคา</dt><dd>${b.price!==""&&b.price!=null?Number(b.price).toLocaleString("th-TH")+" บาท":"-"}</dd></div><div><dt>คะแนน</dt><dd><span class="stars" aria-label="${r} จาก 5">${"★".repeat(r)}${"☆".repeat(5-r)}</span></dd></div></dl>
+ <div class="cols"><div><h3>เรื่องย่อ</h3><p>${esc(b.syn)||"ยังไม่มีเรื่องย่อ"}</p></div><div><h3>รีวิว</h3><p>${esc(b.rev)||"ยังไม่มีรีวิว"}</p></div></div>
+ <div class="acts"><div class="chips"><h3 style="margin:0">อ่านได้ที่</h3>${(b.where||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join("")||"-"}</div><button class="btn" id="del">ลบเล่มนี้</button></div></div>`;
+ $("del").onclick=()=>{if(confirm(`ลบ “${b.title}” ออกจากชั้น?`)){books=books.filter(x=>x.id!==b.id);save();$("dd").close();render()}};$("xb").onclick=()=>$("dd").close()}
+$("q").oninput=e=>{qs=e.target.value.trim().toLowerCase();render()};
+$("add").onclick=()=>$("dlg").showModal();
+$("cancel").onclick=()=>$("dlg").close();
+$("dd").onclick=e=>{if(e.target===$("dd"))$("dd").close()};
+$("f").onsubmit=e=>{const o=Object.fromEntries(new FormData(e.target));
+ const b={id:Date.now(),title:o.title,author:o.author,pub:o.pub,cat:o.cat,fmt:o.fmt,year:o.year,price:o.price,syn:o.syn,rev:o.rev,rate:+o.rate,where:o.where,c:books.length%PAL.length};
+ books.push(b);sel=b.id;save();e.target.reset();render()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select,dialog")||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+ const l=vis(),i=l.findIndex(b=>b.id===sel),n=l[i+(e.key==="ArrowRight"?1:-1)];if(n)pick(n.id)});
+render();
+</script>
+</body>
+</html>

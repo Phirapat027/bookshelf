@@ -1,0 +1,410 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type {
+  BookFormat,
+  BookWithMeta,
+} from "@/lib/supabase/database.types";
+import { AuthDialog } from "@/components/AuthDialog";
+import { BookDetail } from "@/components/BookDetail";
+import { BookForm } from "@/components/BookForm";
+
+interface Props {
+  initialBooks: BookWithMeta[];
+}
+
+const FORMAT_LABEL: Record<BookFormat, string> = {
+  ebook: "อีบุ๊ก",
+  print: "หนังสือเล่ม",
+  both: "ทั้งสองแบบ",
+};
+const SPINE_BADGE: Record<BookFormat, string> = {
+  ebook: "E",
+  print: "เล่ม",
+  both: "E+",
+};
+
+const COVER_ASPECT_FALLBACK = 2 / 3;
+
+function selectedWidth(book: BookWithMeta): string {
+  const ar =
+    book.cover_width && book.cover_height
+      ? book.cover_width / book.cover_height
+      : COVER_ASPECT_FALLBACK;
+  const px = Math.min(300, Math.max(200, 410 * ar));
+  return `${px}px`;
+}
+
+export function Bookshelf({ initialBooks }: Props) {
+  const router = useRouter();
+  const [books, setBooks] = useState(initialBooks);
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+  const [cat, setCat] = useState("ทั้งหมด");
+  const [fmt, setFmt] = useState<BookFormat | "ทั้งหมด">("ทั้งหมด");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detailBook, setDetailBook] = useState<BookWithMeta | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingBook, setEditingBook] = useState<BookWithMeta | null>(null);
+  const [user, setUser] = useState<{ id: string; name: string } | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loadedCovers, setLoadedCovers] = useState<Set<string>>(new Set());
+  const shelfRef = useRef<HTMLDivElement>(null);
+
+  // Sync when server refetches (router.refresh after mutations).
+  useEffect(() => setBooks(initialBooks), [initialBooks]);
+
+  // Debounce search ~200ms.
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(query.trim().toLowerCase()), 200);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  // Auth state — never reloads the page; selection is preserved.
+  useEffect(() => {
+    const supabase = createClient();
+    let mounted = true;
+
+    async function applyUser(id: string | null) {
+      if (!mounted) return;
+      if (!id) {
+        setUser(null);
+        setIsAdmin(false);
+        return;
+      }
+      const [{ data: prof }, { data: admin }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("display_name")
+          .eq("id", id)
+          .maybeSingle(),
+        supabase.rpc("is_admin"),
+      ]);
+      if (!mounted) return;
+      setUser({ id, name: prof?.display_name || "สมาชิก" });
+      setIsAdmin(admin === true);
+    }
+
+    supabase.auth.getUser().then(({ data }) => applyUser(data.user?.id ?? null));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      void applyUser(session?.user.id ?? null);
+    });
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    for (const b of books) if (b.category) set.add(b.category);
+    return ["ทั้งหมด", ...Array.from(set).sort((a, b) => a.localeCompare(b, "th"))];
+  }, [books]);
+
+  const visible = useMemo(() => {
+    return books.filter((b) => {
+      if (cat !== "ทั้งหมด" && b.category !== cat) return false;
+      if (fmt !== "ทั้งหมด") {
+        const match =
+          fmt === "ebook" ? b.format === "ebook" || b.format === "both"
+          : b.format === "print" || b.format === "both";
+        if (!match) return false;
+      }
+      if (debounced) {
+        const hay = `${b.title} ${b.author ?? ""} ${b.publisher ?? ""}`.toLowerCase();
+        if (!hay.includes(debounced)) return false;
+      }
+      return true;
+    });
+  }, [books, cat, fmt, debounced]);
+
+  // Clear selection if it left the visible set.
+  useEffect(() => {
+    if (selectedId && !visible.some((b) => b.id === selectedId)) {
+      setSelectedId(null);
+    }
+  }, [visible, selectedId]);
+
+  const selectedIndex = visible.findIndex((b) => b.id === selectedId);
+
+  const pick = useCallback((id: string) => {
+    setSelectedId(id);
+    const center = () => {
+      const el = shelfRef.current?.querySelector<HTMLElement>(
+        `.book[data-id="${id}"]`,
+      );
+      el?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    };
+    // rAF so layout settles after width/margin transition starts.
+    requestAnimationFrame(center);
+    setTimeout(center, 380);
+  }, []);
+
+  const moveSelection = useCallback(
+    (dir: 1 | -1) => {
+      if (visible.length === 0) return;
+      const idx = selectedIndex === -1 ? (dir === 1 ? -1 : 0) : selectedIndex;
+      const next = visible[idx + dir];
+      if (next) pick(next.id);
+    },
+    [visible, selectedIndex, pick],
+  );
+
+  // Keyboard: arrows move the pulled book; Enter opens it (native button).
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, textarea, select, dialog")) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        moveSelection(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        moveSelection(1);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moveSelection]);
+
+  // Preload covers of neighbors (±2) around the selected book.
+  useEffect(() => {
+    if (selectedIndex === -1) return;
+    for (const b of visible.slice(
+      Math.max(0, selectedIndex - 2),
+      selectedIndex + 3,
+    )) {
+      if (b.cover_url) {
+        const img = new window.Image();
+        img.src = b.cover_url;
+      }
+    }
+  }, [visible, selectedIndex]);
+
+  function refresh() {
+    router.refresh();
+  }
+
+  async function signOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+  }
+
+  const detailBookMeta = detailBook
+    ? books.find((b) => b.id === detailBook.id) ?? detailBook
+    : null;
+
+  return (
+    <>
+      <header>
+        <div>
+          <h1>Dokyah</h1>
+          <p>
+            {books.length} เล่มบนชั้น (แสดง {visible.length}) · กดเล่มเพื่อดึงออก
+            กดซ้ำเพื่ออ่านรายละเอียด
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          {isAdmin && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setEditingBook(null);
+                setFormOpen(true);
+              }}
+            >
+              เพิ่มหนังสือ
+            </button>
+          )}
+          {user ? (
+            <>
+              <span className="note">{user.name}</span>
+              <button type="button" className="btn" onClick={signOut}>
+                ออกจากระบบ
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn" onClick={() => setAuthOpen(true)}>
+              เข้าสู่ระบบ
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div className="tools">
+        <div className="sb">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+          </svg>
+          <input
+            type="search"
+            placeholder="ค้นหาชื่อเรื่อง ผู้แต่ง หรือสำนักพิมพ์"
+            aria-label="ค้นหา"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="fl">
+          <div className="seg" role="group" aria-label="หมวดหมู่">
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className={cat === c ? "on" : ""}
+                onClick={() => setCat(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <div className="seg" role="group" aria-label="รูปแบบ">
+            {(["ทั้งหมด", "ebook", "print"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={fmt === f ? "on" : ""}
+                onClick={() => setFmt(f)}
+              >
+                {f === "ทั้งหมด" ? "ทั้งหมด" : FORMAT_LABEL[f]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="shelf"
+        ref={shelfRef}
+        role="listbox"
+        aria-label="ชั้นหนังสือ"
+      >
+        {visible.length === 0 ? (
+          <p className="empty">
+            ไม่พบหนังสือที่ตรงกับตัวกรอง ลองเลือก “ทั้งหมด” หรือล้างคำค้นหา
+          </p>
+        ) : (
+          visible.map((b, i) => {
+            const on = b.id === selectedId;
+            const side =
+              !on && selectedIndex !== -1
+                ? i < selectedIndex
+                  ? "l"
+                  : "r"
+                : "";
+            const hasCover = !!b.cover_url;
+            const coverReady = hasCover && loadedCovers.has(b.id);
+            const bg = b.dominant_color ?? "var(--card)";
+            const fg = b.text_color ?? "var(--ink)";
+            return (
+              <button
+                key={b.id}
+                type="button"
+                role="option"
+                aria-selected={on}
+                aria-label={b.title}
+                data-id={b.id}
+                className={`book ${on ? "on" : ""} ${side} ${
+                  hasCover && !coverReady ? "skel" : ""
+                }`}
+                style={
+                  {
+                    "--bg": bg,
+                    "--fg": fg,
+                    "--selw": selectedWidth(b),
+                  } as React.CSSProperties
+                }
+                onClick={() => {
+                  if (b.id === selectedId) {
+                    setDetailBook(b);
+                  } else {
+                    pick(b.id);
+                  }
+                }}
+              >
+                {/* Spine */}
+                <span className="sp" aria-hidden="true">
+                  {hasCover ? (
+                    <Image
+                      src={b.cover_url!}
+                      alt=""
+                      width={40}
+                      height={60}
+                      className="strip"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="spine-fallback">ไม่มีภาพปก</span>
+                  )}
+                  <b>{b.title}</b>
+                  <i>{SPINE_BADGE[b.format]}</i>
+                </span>
+                {/* Pulled-out cover */}
+                <span className="cv">
+                  {hasCover ? (
+                    <Image
+                      src={b.cover_url!}
+                      alt={`ปกหนังสือ ${b.title}`}
+                      width={b.cover_width ?? 300}
+                      height={b.cover_height ?? 450}
+                      className="cover-img"
+                      onLoad={() =>
+                        setLoadedCovers((s) => new Set(s).add(b.id))
+                      }
+                    />
+                  ) : (
+                    <span className="cv-fallback">
+                      <b>{b.title}</b>
+                      <small>{b.author ?? ""}</small>
+                      <em>{b.publisher ?? ""}</em>
+                      <span className="nocover-tag" style={{ position: "static" }}>
+                        ไม่มีภาพปก
+                      </span>
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })
+        )}
+      </div>
+
+      <BookDetail
+        book={detailBookMeta}
+        user={user}
+        isAdmin={isAdmin}
+        onClose={() => setDetailBook(null)}
+        onBooksChanged={refresh}
+        onOpenAuth={() => setAuthOpen(true)}
+        onEditBook={(b) => {
+          setDetailBook(null);
+          setEditingBook(b);
+          setFormOpen(true);
+        }}
+      />
+      <AuthDialog
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthed={refresh}
+      />
+      {isAdmin && (
+        <BookForm
+          open={formOpen}
+          onClose={() => {
+            setFormOpen(false);
+            setEditingBook(null);
+          }}
+          onSaved={refresh}
+          book={editingBook}
+        />
+      )}
+    </>
+  );
+}
