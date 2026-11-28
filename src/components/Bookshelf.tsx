@@ -424,6 +424,11 @@ export function Bookshelf({ initialBooks }: Props) {
         ref={shelfRef}
         role="listbox"
         aria-label="ชั้นหนังสือ"
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest(".book")) {
+            setSelectedId(null);
+          }
+        }}
       >
         {visible.length === 0 ? (
           <p className="empty">
