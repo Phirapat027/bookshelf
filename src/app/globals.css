@@ -134,11 +134,6 @@ header {
   font-size: 14px;
   font-weight: 600;
 }
-.acct-txt i {
-  font-style: normal;
-  font-size: 11px;
-  color: var(--mute);
-}
 .acct-menu {
   position: absolute;
   right: 0;

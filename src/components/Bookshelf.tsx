@@ -368,7 +368,6 @@ export function Bookshelf({ initialBooks }: Props) {
                     </span>
                     <span className="acct-txt">
                       <b>{user.name}</b>
-                      <i>{isAdmin ? "ผู้ดูแล" : "สมาชิก"}</i>
                     </span>
                   </button>
                   {acctOpen && (
