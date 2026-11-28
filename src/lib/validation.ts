@@ -38,25 +38,7 @@ export const bookUpsertSchema = z.object({
   year: z.number().int().min(1000).max(2100).nullish(),
   price: z.number().min(0).max(1000000).nullish(),
   synopsis: z.string().trim().max(5000).nullish(),
-  cover_url: z
-    .string()
-    .url()
-    .refine(
-      (u) => {
-        try {
-          const url = new URL(u);
-          return (
-            url.protocol === "https:" &&
-            (url.hostname === "books.google.com" ||
-              url.hostname === "covers.openlibrary.org")
-          );
-        } catch {
-          return false;
-        }
-      },
-      { message: "cover_url ต้องมาจากโดเมนที่อนุญาต" },
-    )
-    .nullish(),
+  cover_url: z.string().url().max(2000).nullish(),
   cover_width: z.number().int().positive().nullish(),
   cover_height: z.number().int().positive().nullish(),
   cover_source: z.enum(["google_books", "open_library", "manual"]).nullish(),

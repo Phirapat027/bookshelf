@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isAllowedCoverUrl } from "@/lib/cover-url";
 import type {
   BookFormat,
   BookWithMeta,
@@ -308,10 +307,7 @@ export function Bookshelf({ initialBooks }: Props) {
                   ? "l"
                   : "r"
                 : "";
-            const hasCover =
-              !!b.cover_url &&
-              isAllowedCoverUrl(b.cover_url) &&
-              !failedCovers.has(b.id);
+            const hasCover = !!b.cover_url && !failedCovers.has(b.id);
             const coverReady = hasCover && loadedCovers.has(b.id);
             const bg = b.dominant_color ?? "var(--card)";
             const fg = b.text_color ?? "var(--ink)";

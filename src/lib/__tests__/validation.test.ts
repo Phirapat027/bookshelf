@@ -25,20 +25,16 @@ describe("reviewSchema", () => {
   });
 });
 
-describe("bookUpsertSchema cover_url allowlist", () => {
-  it("accepts allowlisted https covers", () => {
-    const r = bookUpsertSchema.safeParse({
-      title: "T",
-      cover_url: "https://books.google.com/books/content?id=x",
-    });
-    expect(r.success).toBe(true);
-  });
-  it("rejects non-allowlisted domains and http", () => {
+describe("bookUpsertSchema cover_url", () => {
+  it("accepts any valid http(s) URL", () => {
     expect(
-      bookUpsertSchema.safeParse({ title: "T", cover_url: "https://evil.com/x.jpg" }).success,
-    ).toBe(false);
+      bookUpsertSchema.safeParse({
+        title: "T",
+        cover_url: "https://cdn-local.mebmarket.com/x/cover.gif",
+      }).success,
+    ).toBe(true);
     expect(
-      bookUpsertSchema.safeParse({ title: "T", cover_url: "http://covers.openlibrary.org/x.jpg" }).success,
+      bookUpsertSchema.safeParse({ title: "T", cover_url: "not a url" }).success,
     ).toBe(false);
   });
 });

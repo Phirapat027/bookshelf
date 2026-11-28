@@ -114,23 +114,14 @@ test.describe("auth + reviews", () => {
 });
 
 test.describe("admin", () => {
-  test("admin sees add-book and can look up by ISBN", async ({ page }) => {
+  test("admin sees add-book form", async ({ page }) => {
     await page.goto("/");
     await signIn(page, ADMIN);
     await expect(page.getByRole("button", { name: "เพิ่มหนังสือ" })).toBeVisible();
     await page.getByRole("button", { name: "เพิ่มหนังสือ" }).click();
     const form = page.getByRole("dialog").filter({ hasText: "เพิ่มหนังสือเล่มใหม่" });
     await expect(form).toBeVisible();
-    // Invalid ISBN shows inline state (button disabled until valid).
-    await form.getByLabel(/ISBN/).fill("123");
-    await expect(
-      form.getByRole("button", { name: "ดึงข้อมูลจาก ISBN" }),
-    ).toBeDisabled();
-    await form.getByLabel(/ISBN/).fill("9780141439518");
-    await form.getByRole("button", { name: "ดึงข้อมูลจาก ISBN" }).click();
-    // Either fills the title or shows a clear error — never hangs.
-    await expect(
-      form.locator("input").first(),
-    ).toBeVisible();
+    await expect(form.getByLabel(/ชื่อเรื่อง/)).toBeVisible();
+    await expect(form.getByLabel(/URL ภาพปก/)).toBeVisible();
   });
 });

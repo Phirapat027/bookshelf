@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { isValidIsbn } from "@/lib/isbn";
-import { isAllowedCoverUrl } from "@/lib/cover-url";
 import type { BookFormat, BookWithMeta } from "@/lib/supabase/database.types";
 
 interface Props {
@@ -13,14 +10,13 @@ interface Props {
   book?: BookWithMeta | null; // when set → edit mode
 }
 
-interface LookupBook {
-  isbn: string;
+interface BookFormData {
   title: string;
-  author: string | null;
-  publisher: string | null;
+  author: string;
+  publisher: string;
   year: number | null;
-  synopsis: string | null;
-  category: string | null;
+  synopsis: string;
+  category: string;
   format: BookFormat;
   price: number | null;
   cover_url: string | null;
@@ -29,11 +25,9 @@ interface LookupBook {
   cover_source: "google_books" | "open_library" | "manual" | null;
   dominant_color: string | null;
   text_color: string | null;
-  sources: { label: string; url: string | null }[];
 }
 
-const empty: LookupBook = {
-  isbn: "",
+const empty: BookFormData = {
   title: "",
   author: "",
   publisher: "",
@@ -48,18 +42,14 @@ const empty: LookupBook = {
   cover_source: null,
   dominant_color: null,
   text_color: null,
-  sources: [],
 };
 
 export function BookForm({ open, onClose, onSaved, book }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [isbnInput, setIsbnInput] = useState("");
-  const [form, setForm] = useState<LookupBook>(empty);
+  const [form, setForm] = useState<BookFormData>(empty);
   const [sources, setSources] = useState<{ label: string; url: string | null }[]>([]);
-  const [looking, setLooking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const isEdit = !!book;
 
@@ -69,9 +59,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
     if (open && !d.open) {
       d.showModal();
       if (book) {
-        setIsbnInput(book.isbn ?? "");
         setForm({
-          isbn: book.isbn ?? "",
           title: book.title,
           author: book.author ?? "",
           publisher: book.publisher ?? "",
@@ -86,51 +74,18 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           cover_source: book.cover_source,
           dominant_color: book.dominant_color,
           text_color: book.text_color,
-          sources: [],
         });
         setSources(book.sources.map((s) => ({ label: s.label, url: s.url })));
       } else {
-        setIsbnInput("");
         setForm(empty);
         setSources([]);
       }
       setError(null);
-      setNotice(null);
     }
     if (!open && d.open) d.close();
   }, [open, book]);
 
-  async function lookup() {
-    setLooking(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const res = await fetch("/api/books/lookup", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ isbn: isbnInput }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.found || !data.book) {
-        setError(data.message ?? data.error ?? "ดึงข้อมูลไม่สำเร็จ");
-        return;
-      }
-      const b = data.book as LookupBook;
-      setForm({ ...b, sources: [] });
-      setSources(b.sources ?? []);
-      setNotice(
-        b.cover_url
-          ? "ดึงข้อมูลสำเร็จ ตรวจสอบข้อมูลและปกก่อนบันทึก"
-          : "ดึงข้อมูลสำเร็จ แต่ไม่พบภาพปกจริง — สามารถใส่ URL ภาพปกเองหรือบันทึกแบบไม่มีปก",
-      );
-    } catch {
-      setError("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่");
-    } finally {
-      setLooking(false);
-    }
-  }
-
-  function set<K extends keyof LookupBook>(k: K, v: LookupBook[K]) {
+  function set<K extends keyof BookFormData>(k: K, v: BookFormData[K]) {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
@@ -141,7 +96,8 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
     try {
       const payload = {
         ...(isEdit && book ? { id: book.id } : {}),
-        isbn: form.isbn || null,
+        // ISBN is managed by seed/lookup, not this form — preserve on edit.
+        isbn: isEdit && book ? book.isbn : null,
         title: form.title.trim(),
         author: form.author?.trim() || null,
         publisher: form.publisher?.trim() || null,
@@ -189,52 +145,6 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
       }}
     >
       <h2>{isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}</h2>
-      {!isEdit && (
-        <div className="lookup">
-          <label className="w">
-            ISBN (ดึงข้อมูลอัตโนมัติ)
-            <input
-              value={isbnInput}
-              onChange={(e) => setIsbnInput(e.target.value)}
-              placeholder="เช่น 9786161833351"
-              inputMode="numeric"
-            />
-          </label>
-          <div className="fa" style={{ marginTop: 0 }}>
-            <button
-              type="button"
-              className="btn"
-              disabled={looking || !isValidIsbn(isbnInput)}
-              onClick={lookup}
-            >
-              {looking ? "กำลังดึงข้อมูล…" : "ดึงข้อมูลจาก ISBN"}
-            </button>
-          </div>
-          {form.cover_url &&
-            (isAllowedCoverUrl(form.cover_url) ? (
-              <div className="lookup-preview">
-                <Image
-                  src={form.cover_url}
-                  alt="ตัวอย่างภาพปก"
-                  width={72}
-                  height={108}
-                />
-                <div>
-                  <b>{form.title}</b>
-                  <p className="note" style={{ margin: "4px 0 0" }}>
-                    {form.author ?? ""}
-                    {form.cover_source ? ` · ปกจาก ${form.cover_source}` : ""}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="err" role="alert">
-                URL ภาพปกต้องเป็น https และมาจากโดเมนที่อนุญาต
-                (books.google.com หรือ covers.openlibrary.org)
-              </p>
-            ))}
-        </div>
-      )}
       <form className="grid" onSubmit={save}>
         <label className="w">
           ชื่อเรื่อง *
@@ -248,7 +158,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         <label>
           ผู้แต่ง
           <input
-            value={form.author ?? ""}
+            value={form.author}
             onChange={(e) => set("author", e.target.value)}
             maxLength={200}
           />
@@ -256,7 +166,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         <label>
           สำนักพิมพ์
           <input
-            value={form.publisher ?? ""}
+            value={form.publisher}
             onChange={(e) => set("publisher", e.target.value)}
             maxLength={200}
           />
@@ -264,7 +174,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         <label>
           หมวดหมู่
           <input
-            value={form.category ?? ""}
+            value={form.category}
             onChange={(e) => set("category", e.target.value)}
             maxLength={100}
             placeholder="เช่น นิยาย"
@@ -309,24 +219,24 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           เรื่องย่อ
           <textarea
             rows={3}
-            value={form.synopsis ?? ""}
+            value={form.synopsis}
             onChange={(e) => set("synopsis", e.target.value)}
             maxLength={5000}
           />
         </label>
         <label className="w">
-          URL ภาพปก (ต้องเป็น https จากโดเมนที่อนุญาต — เว้นว่างถ้าไม่มีปก)
+          URL ภาพปก (เว้นว่างถ้าไม่มีปก)
           <input
             type="url"
             value={form.cover_url ?? ""}
             onChange={(e) => set("cover_url", e.target.value || null)}
-            placeholder="https://books.google.com/… หรือ https://covers.openlibrary.org/…"
+            placeholder="https://…"
           />
         </label>
         {sources.length > 0 && (
           <div className="w">
             <p className="note" style={{ margin: "0 0 4px" }}>
-              ลิงก์ “อ่านได้ที่” (จากข้อมูลที่ดึงมา):
+              ลิงก์ “อ่านได้ที่”:
             </p>
             <div className="chips">
               {sources.map((s, i) => (
@@ -335,7 +245,6 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
             </div>
           </div>
         )}
-        {notice && <p className="note w">{notice}</p>}
         {error && (
           <p className="err" role="alert">
             {error}

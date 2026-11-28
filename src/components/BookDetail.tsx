@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
-import { isAllowedCoverUrl } from "@/lib/cover-url";
 import type {
   BookSource,
   BookWithMeta,
@@ -31,7 +30,7 @@ const FORMAT_LABEL: Record<string, string> = {
 const SOURCE_LABEL: Record<string, string> = {
   google_books: "Google Books",
   open_library: "Open Library",
-  manual: "แหล่งข้อมูลอื่น",
+  manual: "ภาพปกที่เพิ่มเอง",
 };
 
 function Stars({ value, size = 18 }: { value: number; size?: number }) {
@@ -122,7 +121,7 @@ export function BookDetail({
 
   const avg = book.avg_rating;
   const count = book.review_count ?? 0;
-  const hasCover = !!book.cover_url && isAllowedCoverUrl(book.cover_url);
+  const hasCover = !!book.cover_url;
 
   async function submitReview(e: React.FormEvent) {
     e.preventDefault();
