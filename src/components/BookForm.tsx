@@ -114,7 +114,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           form.cover_url && !form.cover_source ? "manual" : (form.cover_source ?? null),
         dominant_color: form.dominant_color ?? null,
         text_color: form.text_color ?? null,
-        sources,
+        sources: sources.filter((s) => s.label.trim()),
       };
       const res = await fetch("/api/books", {
         method: isEdit ? "PATCH" : "POST",
@@ -249,18 +249,60 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
             placeholder="https://…"
           />
         </label>
-        {sources.length > 0 && (
-          <div className="w">
-            <p className="note" style={{ margin: "0 0 4px" }}>
-              ลิงก์ “อ่านได้ที่”:
-            </p>
-            <div className="chips">
-              {sources.map((s, i) => (
-                <span key={i}>{s.label}</span>
-              ))}
+        <div className="w">
+          <p className="note" style={{ margin: "0 0 6px" }}>
+            ลิงก์ “อ่านได้ที่”:
+          </p>
+          {sources.map((s, i) => (
+            <div
+              key={i}
+              style={{ display: "flex", gap: 8, marginBottom: 6 }}
+            >
+              <input
+                value={s.label}
+                onChange={(e) =>
+                  setSources((arr) =>
+                    arr.map((x, j) =>
+                      j === i ? { ...x, label: e.target.value } : x,
+                    ),
+                  )
+                }
+                placeholder="ชื่อ เช่น MeBa / Also Me / ReadAWrite"
+                maxLength={100}
+                style={{ flex: "0 0 200px" }}
+              />
+              <input
+                type="url"
+                value={s.url ?? ""}
+                onChange={(e) =>
+                  setSources((arr) =>
+                    arr.map((x, j) =>
+                      j === i ? { ...x, url: e.target.value || null } : x,
+                    ),
+                  )
+                }
+                placeholder="https://… (เว้นว่างได้)"
+                style={{ flex: 1 }}
+              />
+              <button
+                type="button"
+                className="btn"
+                onClick={() =>
+                  setSources((arr) => arr.filter((_, j) => j !== i))
+                }
+              >
+                ลบ
+              </button>
             </div>
-          </div>
-        )}
+          ))}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setSources((arr) => [...arr, { label: "", url: null }])}
+          >
+            + เพิ่มลิงก์
+          </button>
+        </div>
         {error && (
           <p className="err" role="alert">
             {error}
