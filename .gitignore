@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env*.local
+!.env.example
+supabase/.temp/
+supabase/.branches/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+# Design reference asset (34MB) — kept locally, not committed
+vasari-vhs-hero.gif
+e2e/artifacts/
+/*.png
+nul
