@@ -18,6 +18,7 @@ interface BookFormData {
   year: number | null;
   synopsis: string;
   category: string;
+  tags: string; // comma-separated raw input, parsed on save
   format: BookFormat;
   price: number | null;
   cover_url: string | null;
@@ -26,6 +27,7 @@ interface BookFormData {
   cover_source: "google_books" | "open_library" | "manual" | null;
   dominant_color: string | null;
   text_color: string | null;
+  spine_color: string | null;
 }
 
 const empty: BookFormData = {
@@ -35,6 +37,7 @@ const empty: BookFormData = {
   year: null,
   synopsis: "",
   category: "",
+  tags: "",
   format: "print",
   price: null,
   cover_url: null,
@@ -43,6 +46,7 @@ const empty: BookFormData = {
   cover_source: null,
   dominant_color: null,
   text_color: null,
+  spine_color: null,
 };
 
 export function BookForm({ open, onClose, onSaved, book }: Props) {
@@ -64,9 +68,10 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           title: book.title,
           author: book.author ?? "",
           publisher: book.publisher ?? "",
-          year: book.year,
+          year: book.year ? book.year + 543 : null,
           synopsis: book.synopsis ?? "",
           category: book.category ?? "",
+          tags: (book.tags ?? []).join(", "),
           format: book.format,
           price: book.price != null ? Number(book.price) : null,
           cover_url: book.cover_url,
@@ -75,6 +80,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           cover_source: book.cover_source,
           dominant_color: book.dominant_color,
           text_color: book.text_color,
+          spine_color: book.spine_color,
         });
         setSources(book.sources.map((s) => ({ label: s.label, url: s.url })));
       } else {
@@ -103,8 +109,12 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         author: form.author?.trim() || null,
         publisher: form.publisher?.trim() || null,
         category: form.category?.trim() || null,
+        tags: form.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
         format: form.format,
-        year: form.year ?? null,
+        year: form.year != null ? form.year - 543 : null,
         price: form.price ?? null,
         synopsis: form.synopsis?.trim() || null,
         cover_url: form.cover_url || null,
@@ -114,6 +124,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           form.cover_url && !form.cover_source ? "manual" : (form.cover_source ?? null),
         dominant_color: form.dominant_color ?? null,
         text_color: form.text_color ?? null,
+        spine_color: form.spine_color ?? null,
         sources: sources.filter((s) => s.label.trim()),
       };
       const res = await fetch("/api/books", {
@@ -138,7 +149,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
   return (
     <dialog
       ref={dialogRef}
-      className="form"
+      className="form book-form"
       aria-label={isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}
       onClose={onClose}
       onCancel={(e) => e.preventDefault()}
@@ -152,7 +163,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         ×
       </button>
       <h2 style={{ paddingRight: 56 }}>{isEdit ? "แก้ไขหนังสือ" : "เพิ่มหนังสือเล่มใหม่"}</h2>
-      <form className="grid" onSubmit={save}>
+      <form id="book-form" className="book-grid" onSubmit={save}>
         <label className="w">
           ชื่อเรื่อง *
           <input
@@ -197,6 +208,15 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           </select>
         </label>
         <label>
+          แท็ก
+          <input
+            type="text"
+            placeholder="คั่นด้วยจุลภาค เช่น วาย, จบแล้ว"
+            value={form.tags}
+            onChange={(e) => set("tags", e.target.value)}
+          />
+        </label>
+        <label>
           รูปแบบ
           <select
             value={form.format}
@@ -209,11 +229,11 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           </select>
         </label>
         <label>
-          ปีที่ออก
+          ปีที่ออก (พ.ศ.)
           <input
             type="number"
-            min={1000}
-            max={2100}
+            min={1600}
+            max={2600}
             value={form.year ?? ""}
             onChange={(e) =>
               set("year", e.target.value ? Number(e.target.value) : null)
@@ -235,6 +255,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
         <label className="w">
           เรื่องย่อ
           <textarea
+            className="synopsis"
             rows={3}
             value={form.synopsis}
             onChange={(e) => set("synopsis", e.target.value)}
@@ -250,16 +271,49 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
             placeholder="https://…"
           />
         </label>
-        <div className="w">
+        {form.cover_url && (
+          <div className="w">
+            <img
+              key={form.cover_url}
+              src={form.cover_url}
+              alt="ตัวอย่างภาพปก"
+              className="cover-preview"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
+            />
+          </div>
+        )}
+        <div className="w spine-f">
+          <span>สีสันหนังสือ (สันบนชั้น)</span>
+          <span className="spine-row">
+            {form.spine_color ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => set("spine_color", null)}
+              >
+                ใช้อัตโนมัติ
+              </button>
+            ) : (
+              <span className="note">เว้นว่าง = ใช้สีจากภาพปก</span>
+            )}
+            <input
+              type="color"
+              value={form.spine_color ?? "#cccccc"}
+              onChange={(e) => set("spine_color", e.target.value)}
+              aria-label="เลือกสีสันหนังสือ"
+            />
+          </span>
+        </div>
+        <div className="w srcs">
           <p className="note" style={{ margin: "0 0 6px" }}>
             ลิงก์ “อ่านได้ที่”:
           </p>
           {sources.map((s, i) => (
-            <div
-              key={i}
-              style={{ display: "flex", gap: 8, marginBottom: 6 }}
-            >
+            <div key={i} className="src-row">
               <input
+                className="src-name"
                 value={s.label}
                 onChange={(e) =>
                   setSources((arr) =>
@@ -270,9 +324,9 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
                 }
                 placeholder="ชื่อ เช่น MeBa / Also Me / ReadAWrite"
                 maxLength={100}
-                style={{ flex: "0 0 200px" }}
               />
               <input
+                className="src-url"
                 type="url"
                 value={s.url ?? ""}
                 onChange={(e) =>
@@ -283,7 +337,6 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
                   )
                 }
                 placeholder="https://… (เว้นว่างได้)"
-                style={{ flex: 1 }}
               />
               <button
                 type="button"
@@ -298,7 +351,7 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
           ))}
           <button
             type="button"
-            className="btn"
+            className="btn src-add"
             onClick={() => setSources((arr) => [...arr, { label: "", url: null }])}
           >
             + เพิ่มลิงก์
@@ -309,15 +362,15 @@ export function BookForm({ open, onClose, onSaved, book }: Props) {
             {error}
           </p>
         )}
-        <div className="fa">
-          <button type="button" className="btn" onClick={onClose}>
-            ยกเลิก
-          </button>
-          <button className="btn on" disabled={busy}>
-            {busy ? "กำลังบันทึก…" : "บันทึก"}
-          </button>
-        </div>
       </form>
+      <div className="fa">
+        <button type="button" className="btn" onClick={onClose}>
+          ยกเลิก
+        </button>
+        <button className="btn on" form="book-form" disabled={busy}>
+          {busy ? "กำลังบันทึก…" : "บันทึก"}
+        </button>
+      </div>
     </dialog>
   );
 }

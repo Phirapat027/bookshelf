@@ -51,6 +51,7 @@ export async function POST(request: Request) {
       author: book.author || null,
       publisher: book.publisher || null,
       category: book.category || null,
+      tags: book.tags,
       format: book.format,
       year: book.year ?? null,
       price: book.price ?? null,
@@ -61,13 +62,14 @@ export async function POST(request: Request) {
       cover_source: book.cover_source ?? null,
       dominant_color: book.dominant_color ?? null,
       text_color: book.text_color ?? null,
+      spine_color: book.spine_color ?? null,
     })
     .select("id")
     .single();
   if (insErr) {
     const msg = insErr.message.includes("duplicate") || insErr.code === "23505"
       ? "มีหนังสือที่ใช้ ISBN นี้อยู่แล้ว"
-      : "บันทึกหนังสือไม่สำเร็จ";
+      : `บันทึกหนังสือไม่สำเร็จ: ${insErr.message}`;
     return NextResponse.json({ error: msg }, { status: 409 });
   }
 
@@ -108,6 +110,7 @@ export async function PATCH(request: Request) {
       author: book.author || null,
       publisher: book.publisher || null,
       category: book.category || null,
+      tags: book.tags,
       format: book.format,
       year: book.year ?? null,
       price: book.price ?? null,
@@ -118,9 +121,16 @@ export async function PATCH(request: Request) {
       cover_source: book.cover_source ?? null,
       dominant_color: book.dominant_color ?? null,
       text_color: book.text_color ?? null,
+      spine_color: book.spine_color ?? null,
     })
     .eq("id", id);
-  if (updErr) return NextResponse.json({ error: "แก้ไขหนังสือไม่สำเร็จ" }, { status: 500 });
+  if (updErr) {
+    console.error("book update failed:", updErr);
+    return NextResponse.json(
+      { error: `แก้ไขหนังสือไม่สำเร็จ: ${updErr.message}` },
+      { status: 500 },
+    );
+  }
 
   await supabase.from("book_sources").delete().eq("book_id", id);
   if (sources.length) {

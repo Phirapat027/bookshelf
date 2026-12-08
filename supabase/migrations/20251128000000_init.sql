@@ -1,4 +1,4 @@
--- Dokyah initial schema
+-- Afterend initial schema
 -- Tables: profiles, books, book_sources, reviews + book_stats view
 -- All RLS enabled; writes restricted per spec.
 

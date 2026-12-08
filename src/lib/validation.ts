@@ -34,6 +34,11 @@ export const bookUpsertSchema = z.object({
   author: z.string().trim().max(200).nullish(),
   publisher: z.string().trim().max(200).nullish(),
   category: z.string().trim().max(100).nullish(),
+  tags: z
+    .array(z.string().trim().min(1).max(50))
+    .max(20)
+    .default([])
+    .transform((a) => [...new Set(a)]),
   format: z.enum(["ebook", "print", "both", "website"]).default("print"),
   year: z.number().int().min(1000).max(2100).nullish(),
   price: z.number().min(0).max(1000000).nullish(),
@@ -47,6 +52,10 @@ export const bookUpsertSchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/, "สีต้องเป็น #rrggbb")
     .nullish(),
   text_color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "สีต้องเป็น #rrggbb")
+    .nullish(),
+  spine_color: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "สีต้องเป็น #rrggbb")
     .nullish(),

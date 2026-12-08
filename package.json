@@ -1,8 +1,8 @@
 {
-  "name": "dokyah",
+  "name": "afterend",
   "version": "0.1.0",
   "private": true,
-  "description": "Dokyah — ชั้นหนังสือดิจิทัลที่แสดงหนังสือจริงพร้อมปกจริง รีวิว และการค้นหา",
+  "description": "Afterend — ชั้นหนังสือดิจิทัลที่แสดงหนังสือจริงพร้อมปกจริง รีวิว และการค้นหา",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

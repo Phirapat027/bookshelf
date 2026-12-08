@@ -1,4 +1,4 @@
--- RLS tests for Dokyah (run with `supabase test db`)
+-- RLS tests for Afterend (run with `supabase test db`)
 -- Requires pgTAP: create extension if not exists pgtap;
 
 begin;

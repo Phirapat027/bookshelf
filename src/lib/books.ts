@@ -32,6 +32,7 @@ export async function fetchBooks(): Promise<BookWithMeta[]> {
     const st = statsMap.get(b.id);
     return {
       ...(b as Omit<BookWithMeta, "avg_rating" | "review_count" | "sources">),
+      tags: (b as { tags?: string[] }).tags ?? [],
       avg_rating: st?.avg_rating ?? null,
       review_count: st?.review_count ?? 0,
       sources: sourcesMap.get(b.id) ?? [],

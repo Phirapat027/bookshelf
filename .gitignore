@@ -13,3 +13,6 @@ test-results/
 next-env.d.ts
 # Design reference asset (34MB) — kept locally, not committed
 vasari-vhs-hero.gif
+e2e/artifacts/
+/*.png
+nul

@@ -1,5 +1,5 @@
 /**
- * Dokyah seed — real books only.
+ * Afterend seed — real books only.
  *
  * For each spec entry it searches Google Books / Open Library for a matching
  * ISBN, verifies title+author, then runs the same lookup pipeline as the
@@ -65,7 +65,7 @@ const TEST_USERS = [
   {
     email: "admin@dokyah.dev",
     password: "Dokyah-Dev-Admin-1",
-    displayName: "ผู้ดูแล Dokyah",
+    displayName: "ผู้ดูแล Afterend",
     role: "admin" as const,
   },
   {

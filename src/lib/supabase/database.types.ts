@@ -19,6 +19,7 @@ export interface Book {
   author: string | null;
   publisher: string | null;
   category: string | null;
+  tags: string[];
   format: BookFormat;
   year: number | null;
   price: number | null;
@@ -29,6 +30,7 @@ export interface Book {
   cover_source: CoverSource | null;
   dominant_color: string | null;
   text_color: string | null;
+  spine_color: string | null;
   created_at: string;
 }
 
@@ -64,4 +66,28 @@ export interface BookWithMeta extends Book {
 
 export interface ReviewWithAuthor extends Review {
   author_name: string;
+}
+
+export type ReactionTarget = "review" | "comment";
+
+export interface ReviewComment {
+  id: string;
+  review_id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReviewCommentWithAuthor extends ReviewComment {
+  author_name: string;
+}
+
+export interface Reaction {
+  id: string;
+  target_type: ReactionTarget;
+  target_id: string;
+  user_id: string;
+  emoji: string;
+  created_at: string;
 }
