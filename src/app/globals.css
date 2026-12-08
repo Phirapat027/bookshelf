@@ -2036,7 +2036,9 @@ textarea.synopsis {
     order: 3;
   }
   .searchbox {
-    flex: 1 1 100%;
+    flex: 0 1 auto;
+    width: min(400px, 100%);
+    margin-inline: auto;
   }
   .searchbox .sb {
     height: 60px;
