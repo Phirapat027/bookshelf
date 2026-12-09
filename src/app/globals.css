@@ -2041,11 +2041,11 @@ textarea.synopsis {
   }
   .searchbox {
     flex: 0 1 auto;
-    width: min(280px, 100%);
+    width: min(410px, 100%);
     margin-inline: auto;
   }
   .searchbox .sb {
-    height: 60px;
+    height: 48px;
   }
   .sb-fbtn {
     width: 40px;

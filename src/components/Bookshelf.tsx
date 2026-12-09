@@ -320,7 +320,7 @@ export function Bookshelf({ initialBooks }: Props) {
         parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
       const hMax =
         avail - headerH - padTop - bookExtra - bottomReserve - bodyPad;
-      setCoverH(Math.min(360, Math.max(220, hMax)));
+      setCoverH(Math.min(360, Math.max(300, hMax)));
     }
     upd();
     const onVp = () => upd();
