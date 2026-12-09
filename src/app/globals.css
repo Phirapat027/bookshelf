@@ -2024,26 +2024,12 @@ textarea.synopsis {
     font-size: 19px;
     gap: 8px;
   }
-  .info {
-    position: fixed;
-    top: auto !important;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    left: 50% !important;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 92vw;
-    min-height: 0;
-    padding: 10px 18px 12px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--paper);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  .hd-top {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: 10px;
   }
   .info h2 {
-    font-size: 20px;
-    max-width: none;
-    padding-top: 0;
-    margin-top: 0;
+    font-size: 24px;
   }
   .logo svg {
     width: 22px;
@@ -2066,7 +2052,16 @@ textarea.synopsis {
     height: 40px;
   }
   .shelf {
+    min-height: 0;
     padding: 16px 20px 170px;
+  }
+  html {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  body {
+    overflow: visible;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
   }
   form.grid {
     grid-template-columns: 1fr;

@@ -47,13 +47,16 @@ function cardSize(
 }
 
 // Cover width cap so the open book still fits narrow screens.
+// capH optionally caps the cover height (mobile viewport budget);
+// width is derived per-book as capH * aspect so h never exceeds it.
 function bookSize(
   book: BookWithMeta,
   measured: Record<string, number>,
   cap: number,
+  capH = Number.POSITIVE_INFINITY,
 ): { w: number; ar: number; h: number } {
   const s = cardSize(book, measured);
-  const w = Math.min(s.w, cap);
+  const w = Math.min(s.w, cap, capH * s.ar);
   return { w, ar: s.ar, h: w / s.ar };
 }
 
@@ -90,6 +93,7 @@ export function Bookshelf({ initialBooks }: Props) {
   const [panX, setPanXState] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [coverCap, setCoverCap] = useState(300);
+  const [coverH, setCoverH] = useState(Number.POSITIVE_INFINITY);
   const shelfRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const centeredOnce = useRef(false);
@@ -102,6 +106,7 @@ export function Bookshelf({ initialBooks }: Props) {
     moved: boolean;
   } | null>(null);
   const suppressClick = useRef(false);
+  const prevCoverH = useRef(Number.POSITIVE_INFINITY);
   const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   offsetRef.current = rowOffset;
 
@@ -275,16 +280,59 @@ export function Bookshelf({ initialBooks }: Props) {
   }, [filtersOpen]);
 
   // Cover width cap follows the viewport so the open book fits narrow screens.
+  // On mobile (<=720px) the cover height is instead derived from the
+  // remaining viewport height: header + count row + the info block under
+  // the shelf + bottom gap + shelf chrome must all fit in 100dvh.
   useEffect(() => {
+    const mq = window.matchMedia("(max-width: 720px)");
     function upd() {
       setCoverCap(
         Math.max(200, Math.min(300, Math.round(window.innerWidth * 0.8))),
       );
+      if (!mq.matches) {
+        setCoverH(Number.POSITIVE_INFINITY);
+        return;
+      }
+      const vv = window.visualViewport;
+      const avail = vv ? vv.height : window.innerHeight;
+      const headerEl = document.querySelector("header");
+      const headerH = headerEl
+        ? headerEl.getBoundingClientRect().height
+        : 0;
+      const sh = shelfRef.current;
+      const cs = sh ? getComputedStyle(sh) : null;
+      const padTop = cs ? parseFloat(cs.paddingTop) || 0 : 0;
+      const padBottom = cs ? parseFloat(cs.paddingBottom) || 0 : 0;
+      const bookEl = sh?.querySelector<HTMLElement>(".book");
+      let bookExtra = 24;
+      if (bookEl) {
+        const selh = parseFloat(
+          getComputedStyle(bookEl).getPropertyValue("--selh"),
+        );
+        if (selh) {
+          bookExtra = bookEl.getBoundingClientRect().height - selh;
+        }
+      }
+      const infoEl = sh?.querySelector(".info");
+      const infoH = infoEl ? infoEl.getBoundingClientRect().height : 0;
+      const bottomReserve = Math.max(padBottom, 10 + infoH);
+      const bodyPad =
+        parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+      const hMax =
+        avail - headerH - padTop - bookExtra - bottomReserve - bodyPad;
+      setCoverH(Math.min(360, Math.max(220, hMax)));
     }
     upd();
-    window.addEventListener("resize", upd);
-    return () => window.removeEventListener("resize", upd);
-  }, []);
+    const onVp = () => upd();
+    window.addEventListener("resize", onVp);
+    window.addEventListener("orientationchange", onVp);
+    window.visualViewport?.addEventListener("resize", onVp);
+    return () => {
+      window.removeEventListener("resize", onVp);
+      window.removeEventListener("orientationchange", onVp);
+      window.visualViewport?.removeEventListener("resize", onVp);
+    };
+  }, [selectedId, infoBook]);
 
   // Auto-open one book left of center on first load
   // (20 books → opens book #9).
@@ -409,7 +457,9 @@ export function Bookshelf({ initialBooks }: Props) {
     }
     const s = selectedIndex >= 0 ? selectedIndex : 0;
     const b = visible[s];
-    const instant = !centeredOnce.current;
+    const hChanged = prevCoverH.current !== coverH;
+    prevCoverH.current = coverH;
+    const instant = !centeredOnce.current || hChanged;
     centeredOnce.current = true;
     function apply(instant: boolean) {
       const sh = shelfRef.current;
@@ -423,7 +473,9 @@ export function Bookshelf({ initialBooks }: Props) {
       const padL = parseFloat(cs.paddingLeft) || 0;
       const pitch = dw + sl + 2 * dm;
       const halfW =
-        (b.id === selectedId ? bookSize(b, coverAr, coverCap).w : dw + sl) / 2;
+        (b.id === selectedId
+          ? bookSize(b, coverAr, coverCap, coverH).w
+          : dw + sl) / 2;
       // No selection: center the whole spine row as a group. Peek-side
       // books are wider (D+SL) than plain spines (D), so sum both pitches.
       const peekCount = visible.filter(
@@ -449,8 +501,14 @@ export function Bookshelf({ initialBooks }: Props) {
     apply(instant);
     const onResize = () => apply(true);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [selectedId, selectedIndex, visible, coverAr, coverCap]);
+    window.addEventListener("orientationchange", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, [selectedId, selectedIndex, visible, coverAr, coverCap, coverH]);
 
   // Free-scroll bounds for the spine row. translateX may range so the
   // first book never passes the left padding and the last book never
@@ -896,7 +954,7 @@ export function Bookshelf({ initialBooks }: Props) {
             const fg = b.spine_color
               ? textColorFor(b.spine_color)
               : (b.text_color ?? "var(--ink)");
-            const size = bookSize(b, coverAr, coverCap);
+            const size = bookSize(b, coverAr, coverCap, coverH);
             return (
               <button
                 key={b.id}
