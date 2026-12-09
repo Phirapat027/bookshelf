@@ -42,7 +42,7 @@ npm run gen:types     # สร้าง TypeScript types จาก DB
 | user | `user1@dokyah.dev` | `Dokyah-Dev-User-01` |
 | user | `user2@dokyah.dev` | `Dokyah-Dev-User-02` |
 
-รหัสผ่านเหล่านี้สำหรับ development เท่านั้น ห้ามใช้ใน production
+รหัสผ่านเหล่านี้สำหรับ development เท่านั้น
 
 ## Seed: หนังสือจริงเท่านั้น
 
