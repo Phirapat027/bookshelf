@@ -2041,7 +2041,7 @@ textarea.synopsis {
   }
   .searchbox {
     flex: 0 1 auto;
-    width: min(200px, 100%);
+    width: min(280px, 100%);
     margin-inline: auto;
   }
   .searchbox .sb {
